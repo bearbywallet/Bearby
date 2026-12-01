@@ -19,6 +19,7 @@ use zilpay::proto::solana_tx::{normalize_solana_message, SolanaTransaction};
 use super::btc::BitcoinMetadataInfo;
 use super::btc::TransactionBitcoin;
 use super::evm::TransactionRequestEVM;
+use super::monero::TransactionMoneroInfo;
 use super::scilla::TransactionRequestScilla;
 use super::transaction_metadata::TransactionMetadataInfo;
 use super::tron::TransactionRequestTron;
@@ -38,6 +39,7 @@ pub struct TransactionRequestInfo {
     pub btc: Option<(TransactionBitcoin, BitcoinMetadataInfo)>,
     pub tron: Option<TransactionRequestTron>,
     pub solana: Option<Vec<u8>>,
+    pub monero: Option<TransactionMoneroInfo>,
     pub cow_order: Option<CowOrderInfo>,
 }
 
@@ -70,6 +72,12 @@ impl TryFrom<TransactionRequestInfo> for TransactionRequest {
                 value.metadata.into(),
             ));
             Ok(tx_req)
+        } else if let Some(monero_info) = value.monero {
+            let tx_req = TransactionRequest::Monero((
+                monero_info.try_into()?,
+                value.metadata.into(),
+            ));
+            Ok(tx_req)
         } else {
             Err(TransactionErrors::InvalidTransaction)
         }
@@ -88,6 +96,7 @@ impl TryFrom<TransactionRequest> for TransactionRequestInfo {
                 btc: None,
                 tron: None,
                 solana: None,
+                monero: None,
                 cow_order: None,
             }),
             TransactionRequest::Ethereum((tx, metadata)) => Ok(Self {
@@ -97,6 +106,7 @@ impl TryFrom<TransactionRequest> for TransactionRequestInfo {
                 btc: None,
                 tron: None,
                 solana: None,
+                monero: None,
                 cow_order: None,
             }),
             TransactionRequest::Bitcoin((tx, req_meta, btc_meta)) => {
@@ -118,6 +128,7 @@ impl TryFrom<TransactionRequest> for TransactionRequestInfo {
                     btc: Some((tx_info, btc_meta_info)),
                     tron: None,
                     solana: None,
+                    monero: None,
                     cow_order: None,
                 })
             }
@@ -130,6 +141,7 @@ impl TryFrom<TransactionRequest> for TransactionRequestInfo {
                     btc: None,
                     tron: Some(TransactionRequestTron::from(tron_web)),
                     solana: None,
+                    monero: None,
                     cow_order: None,
                 })
             }
@@ -140,6 +152,17 @@ impl TryFrom<TransactionRequest> for TransactionRequestInfo {
                 btc: None,
                 tron: None,
                 solana: Some(tx.message),
+                monero: None,
+                cow_order: None,
+            }),
+            TransactionRequest::Monero((tx, metadata)) => Ok(Self {
+                metadata: metadata.into(),
+                scilla: None,
+                evm: None,
+                btc: None,
+                tron: None,
+                solana: None,
+                monero: Some(tx.into()),
                 cow_order: None,
             }),
         }

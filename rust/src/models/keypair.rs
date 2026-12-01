@@ -28,6 +28,18 @@ impl From<KeyPair> for KeyPairInfo {
                 sk: zilpay::alloy::hex::encode(sk),
                 pk: zilpay::alloy::hex::encode(pk),
             },
+            KeyPair::Ed25519Monero((pub_s, pub_v, priv_s, priv_v, _)) => Self {
+                sk: format!(
+                    "{}{}",
+                    zilpay::alloy::hex::encode(priv_s),
+                    zilpay::alloy::hex::encode(priv_v)
+                ),
+                pk: format!(
+                    "{}{}",
+                    zilpay::alloy::hex::encode(pub_s),
+                    zilpay::alloy::hex::encode(pub_v)
+                ),
+            },
         }
     }
 }

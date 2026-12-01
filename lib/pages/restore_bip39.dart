@@ -6,12 +6,16 @@ import 'package:bearby/components/button.dart';
 import 'package:bearby/components/custom_app_bar.dart';
 import 'package:bearby/components/glass_message.dart';
 import 'package:bearby/components/mnemonic_word_input.dart';
+import 'package:bearby/components/monero_seed_type_selector.dart';
 import 'package:bearby/components/wor_count_selector.dart';
+import 'package:bearby/config/web3_constants.dart';
 import 'package:bearby/l10n/app_localizations.dart';
 import 'package:bearby/mixins/adaptive_size.dart';
 import 'package:bearby/mixins/chain_route_args.dart';
 import 'package:bearby/mixins/status_bar.dart';
 import 'package:bearby/router.dart';
+import 'package:bearby/src/rust/api/methods.dart';
+import 'package:bearby/src/rust/api/utils.dart';
 import 'package:bearby/src/rust/models/provider.dart';
 import 'package:bearby/state/app_state.dart';
 import 'package:bearby/theme/app_theme.dart';
@@ -32,6 +36,10 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
   int _count = 12;
   int? _activeIndex;
   final List<int> _allowedCounts = const [12, 15, 18, 21, 24];
+  int _derivationType = 0;
+  bool _moneroInitialized = false;
+  List<String> _moneroLegacyWords = const [];
+  Set<String> _moneroLegacyWordSet = const {};
 
   Bip39Language _detectedLanguage = Bip39Language.english;
   bool _isLanguageDetected = false;
@@ -42,6 +50,8 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
   bool _showChecksumWarning = false;
   bool _allWordsEntered = false;
   NetworkConfigInfo? _chain;
+
+  bool get _isMonero => _chain?.slip44 == kMoneroSlip44;
 
   static final RegExp _whitespaceRegex = RegExp(r'[\s\u3000]+');
   static final RegExp _invalidCharsRegex =
@@ -62,12 +72,72 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
     }
   }
 
+  Future<void> _ensureMoneroLegacyWordlist() async {
+    if (_moneroLegacyWords.isNotEmpty) return;
+    try {
+      final list = await getMoneroLegacyWordlist();
+      if (!mounted) return;
+      _moneroLegacyWords = list;
+      _moneroLegacyWordSet = list.toSet();
+    } catch (e) {
+      debugPrint('Error loading Monero legacy wordlist: $e');
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     bootstrapChainArg(_chain, (chain) {
-      setState(() => _chain = chain);
+      final shouldInitMonero =
+          chain.slip44 == kMoneroSlip44 && !_moneroInitialized;
+      setState(() {
+        _chain = chain;
+        if (shouldInitMonero) {
+          _moneroInitialized = true;
+          _derivationType = 1;
+          _count = 16;
+          _words = List.filled(16, '', growable: true);
+          _wordsErrorIndexes = [];
+          _suggestions = const [];
+          _showChecksumWarning = false;
+          _bypassChecksumValidation = false;
+        }
+      });
+      if (shouldInitMonero) {
+        _ensureMoneroLegacyWordlist();
+      }
     });
+  }
+
+  void _handleDerivationTypeChanged(int newType) {
+    if (!mounted || newType == _derivationType) return;
+    final targetCount = switch (newType) {
+      1 => 16,
+      2 => 25,
+      _ => _allowedCounts.contains(_count) ? _count : 12,
+    };
+    setState(() {
+      _derivationType = newType;
+      _count = targetCount;
+      final resized = List<String>.filled(targetCount, '', growable: true);
+      for (var i = 0; i < math.min(_words.length, targetCount); i++) {
+        resized[i] = _words[i];
+      }
+      _words = resized;
+      _wordsErrorIndexes = [];
+      _suggestions = const [];
+      _showChecksumWarning = false;
+      _bypassChecksumValidation = false;
+      if (newType != 0) {
+        _isLanguageDetected = false;
+      }
+    });
+    if (newType == 2) {
+      _ensureMoneroLegacyWordlist().then((_) => _handleCheckWords());
+    } else {
+      _validateForm();
+      Future.microtask(() => _handleCheckWords());
+    }
   }
 
   String _sanitizeWord(String raw) {
@@ -84,6 +154,48 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
     }
 
     final current = _words[index];
+    if (_derivationType == 2) {
+      if (current.isEmpty || _moneroLegacyWords.isEmpty) {
+        setState(() => _suggestions = const []);
+        return;
+      }
+      final matches = _moneroLegacyWords
+          .where((w) => w.startsWith(current))
+          .take(6)
+          .toList();
+      final filtered = (matches.length == 1 && matches.first == current)
+          ? const <String>[]
+          : matches;
+      setState(() {
+        _isLanguageDetected = false;
+        _suggestions = filtered;
+      });
+      return;
+    }
+
+    if (_derivationType == 1) {
+      if (current.isEmpty) {
+        setState(() => _suggestions = const []);
+        return;
+      }
+      final suggestions = Bip39WordlistService.instance.getSuggestions(
+        current,
+        preferredLanguage: Bip39Language.english,
+        contextWords: _words,
+        limit: 6,
+      );
+      final filtered =
+          (suggestions.length == 1 && suggestions.first == current)
+              ? const <String>[]
+              : suggestions;
+      setState(() {
+        _detectedLanguage = Bip39Language.english;
+        _isLanguageDetected = false;
+        _suggestions = filtered;
+      });
+      return;
+    }
+
     final detection = Bip39WordlistService.instance.detectLanguage(
       _words,
       currentDraft: current,
@@ -120,7 +232,6 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
 
   Future<void> _handleCheckWords() async {
     try {
-      await Bip39WordlistService.instance.ensureLoaded();
       final nonEmptyWords = _words.where((word) => word.isNotEmpty).toList();
       if (nonEmptyWords.isEmpty) {
         if (mounted) {
@@ -128,6 +239,42 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
             _wordsErrorIndexes = [];
             _isLanguageDetected = false;
           });
+        }
+        return;
+      }
+
+      if (_derivationType == 2) {
+        await _ensureMoneroLegacyWordlist();
+        final invalidIndices = <int>[];
+        for (int i = 0; i < _words.length; i++) {
+          final w = _words[i];
+          if (w.isNotEmpty &&
+              _moneroLegacyWordSet.isNotEmpty &&
+              !_moneroLegacyWordSet.contains(w)) {
+            invalidIndices.add(i);
+          }
+        }
+        if (mounted) {
+          setState(() {
+            _isLanguageDetected = false;
+            _wordsErrorIndexes = invalidIndices;
+          });
+          await _validateForm();
+        }
+        return;
+      }
+
+      await Bip39WordlistService.instance.ensureLoaded();
+      if (_derivationType == 1) {
+        final invalidIndices = Bip39WordlistService.instance
+            .findInvalidWordIndices(_words, language: Bip39Language.english);
+        if (mounted) {
+          setState(() {
+            _detectedLanguage = Bip39Language.english;
+            _isLanguageDetected = false;
+            _wordsErrorIndexes = invalidIndices;
+          });
+          await _validateForm();
         }
         return;
       }
@@ -161,11 +308,18 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
 
     if (areAllWordsValid) {
       if (!_showChecksumWarning) {
-        final checksumValid =
-            await Bip39WordlistService.instance.validateChecksum(
-          _words,
-          language: _detectedLanguage,
-        );
+        final bool checksumValid;
+        if (_derivationType == 1) {
+          checksumValid = polyseedChecksumValid(words: _words.join(' '));
+        } else if (_derivationType == 2) {
+          checksumValid = moneroLegacyChecksumValid(words: _words.join(' '));
+        } else {
+          checksumValid =
+              await Bip39WordlistService.instance.validateChecksum(
+            _words,
+            language: _detectedLanguage,
+          );
+        }
 
         if (mounted) {
           setState(() {
@@ -254,16 +408,38 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
 
     if (words.isEmpty) return;
 
-    final isCompletePhrase = _allowedCounts.contains(words.length);
+    if (_isMonero) {
+      if (words.length == 16) {
+        _derivationType = 1;
+      } else if (words.length == 25) {
+        _derivationType = 2;
+        _ensureMoneroLegacyWordlist();
+      } else if (_allowedCounts.contains(words.length)) {
+        _derivationType = 0;
+      }
+    }
+
+    final isCompletePhrase = _derivationType == 1
+        ? words.length == 16
+        : (_derivationType == 2
+            ? words.length == 25
+            : _allowedCounts.contains(words.length));
     final effectiveStartIndex = isCompletePhrase ? 0 : startIndex;
 
     final neededLength = effectiveStartIndex + words.length;
-    final targetCount = neededLength > _count
-        ? _allowedCounts.firstWhere(
-            (count) => count >= neededLength,
-            orElse: () => _allowedCounts.last,
-          )
-        : (isCompletePhrase ? words.length : _count);
+    final int targetCount;
+    if (_derivationType == 1) {
+      targetCount = 16;
+    } else if (_derivationType == 2) {
+      targetCount = 25;
+    } else {
+      targetCount = neededLength > _count
+          ? _allowedCounts.firstWhere(
+              (count) => count >= neededLength,
+              orElse: () => _allowedCounts.last,
+            )
+          : (isCompletePhrase ? words.length : _count);
+    }
 
     if (targetCount != _count) {
       final resized = List<String>.filled(targetCount, '', growable: true);
@@ -331,7 +507,7 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
     if (!_allWordsEntered) return false;
     if (_wordsErrorIndexes.isNotEmpty) return false;
     if (_isChecksumValid) return true;
-    return _bypassChecksumValidation;
+    return _derivationType == 0 && _bypassChecksumValidation;
   }
 
   Widget _buildWordGrid(AppTheme theme) {
@@ -413,7 +589,7 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
                 CustomAppBar(
                   title: l10n.restoreSecretPhrasePageRestoreButton,
                   onBackPressed: () => context.pop(),
-                  actionIcon: _isLanguageDetected
+                  actionIcon: (_derivationType == 0 && _isLanguageDetected)
                       ? Text(
                           '${_detectedLanguage.badge} ${_detectedLanguage.shortCode}',
                           style: theme.bodyText2.copyWith(
@@ -429,11 +605,19 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        WordCountSelector(
-                          wordCounts: _allowedCounts,
-                          selectedCount: _count,
-                          onCountChanged: _handleCountChanged,
-                        ),
+                        if (_isMonero) ...[
+                          MoneroSeedTypeSelector(
+                            selectedType: _derivationType,
+                            onTypeChanged: _handleDerivationTypeChanged,
+                          ),
+                          if (_derivationType == 0) const SizedBox(height: 10),
+                        ],
+                        if (_derivationType == 0)
+                          WordCountSelector(
+                            wordCounts: _allowedCounts,
+                            selectedCount: _count,
+                            onCountChanged: _handleCountChanged,
+                          ),
                         if (_suggestions.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 10),
@@ -488,36 +672,37 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
                                   type: GlassMessageType.warning,
                                   margin: const EdgeInsets.only(bottom: 4),
                                 ),
-                                Row(
-                                  children: [
-                                    Checkbox(
-                                      value: _bypassChecksumValidation,
-                                      onChanged: (value) {
-                                        setState(() {
-                                          _bypassChecksumValidation =
-                                              value ?? false;
-                                        });
-                                      },
-                                      activeColor: theme.warning,
-                                    ),
-                                    Expanded(
-                                      child: GestureDetector(
-                                        onTap: () {
+                                if (_derivationType == 0)
+                                  Row(
+                                    children: [
+                                      Checkbox(
+                                        value: _bypassChecksumValidation,
+                                        onChanged: (value) {
                                           setState(() {
                                             _bypassChecksumValidation =
-                                                !_bypassChecksumValidation;
+                                                value ?? false;
                                           });
                                         },
-                                        child: Text(
-                                          l10n.proceedDespiteInvalidChecksum,
-                                          style: theme.bodyText2.copyWith(
-                                            color: theme.textSecondary,
+                                        activeColor: theme.warning,
+                                      ),
+                                      Expanded(
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _bypassChecksumValidation =
+                                                  !_bypassChecksumValidation;
+                                            });
+                                          },
+                                          child: Text(
+                                            l10n.proceedDespiteInvalidChecksum,
+                                            style: theme.bodyText2.copyWith(
+                                              color: theme.textSecondary,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  ),
                               ],
                             ),
                           ),
@@ -532,6 +717,8 @@ class _RestoreSecretPhrasePageState extends State<RestoreSecretPhrasePage>
                                 'bip39': _words,
                                 'chain': _chain,
                                 'ignore_checksum': _bypassChecksumValidation,
+                                'derivation_type': _derivationType,
+                                'is_restore': true,
                               });
                             },
                             borderRadius: 30,

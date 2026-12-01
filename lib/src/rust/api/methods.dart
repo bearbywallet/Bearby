@@ -10,6 +10,15 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 Future<String> genBip39Words({required int count}) =>
     RustLib.instance.api.crateApiMethodsGenBip39Words(count: count);
 
+Future<String> genPolyseedWords() =>
+    RustLib.instance.api.crateApiMethodsGenPolyseedWords();
+
+Future<String> genMoneroLegacyWords() =>
+    RustLib.instance.api.crateApiMethodsGenMoneroLegacyWords();
+
+Future<List<String>> getMoneroLegacyWordlist() =>
+    RustLib.instance.api.crateApiMethodsGetMoneroLegacyWordlist();
+
 Future<Uint64List> checkNotExistsBip39Words(
         {required List<String> words, required String lang}) =>
     RustLib.instance.api

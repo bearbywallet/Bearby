@@ -1856,4 +1856,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String ledgerAccountTitle(int index) {
     return '계정 $index';
   }
+
+  @override
+  String get moneroSeedTypePolyseed => 'Polyseed (16)';
+
+  @override
+  String get moneroSeedTypeLegacy => '레거시 (25)';
+
+  @override
+  String get moneroSeedTypeBip39 => 'BIP39';
+
+  @override
+  String get moneroRestoreHeightHint => '복원 블록 높이 (선택)';
 }

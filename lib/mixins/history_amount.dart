@@ -77,6 +77,10 @@ TxFlow resolveTxFlow({
 }) {
   if (transaction.isSignedMessage) return TxFlow.neutral;
 
+  if (transaction.monero != null) {
+    return transaction.monero!.isIncoming ? TxFlow.incoming : TxFlow.outgoing;
+  }
+
   final account = accountAddress;
   if (account != null && account.isNotEmpty) {
     final from = transaction.sender;

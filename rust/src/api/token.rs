@@ -567,6 +567,9 @@ async fn fetch_zilliqa_tokens(
         Address::Ed25519Solana(_) => {
             Err("solana token auto-discovery is not supported".to_string())
         }
+        Address::Ed25519Monero(_) => {
+            Err("monero token auto-discovery is not supported".to_string())
+        }
         Address::Secp256k1Sha256(_) => {
             let response = client
                 .get(ZILLIQA_SCILLA_TOKENS_API)

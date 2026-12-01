@@ -300,7 +300,8 @@ pub async fn encode_tx_rlp(
         match tx {
             TransactionRequest::Bitcoin(_)
             | TransactionRequest::Tron(_)
-            | TransactionRequest::Solana(_) => Ok(EncodedRLPTx {
+            | TransactionRequest::Solana(_)
+            | TransactionRequest::Monero(_) => Ok(EncodedRLPTx {
                 bytes: tx
                     .to_rlp_encode(account.pub_key.as_ref())
                     .map_err(ServiceError::TransactionErrors)?,
@@ -557,7 +558,8 @@ pub async fn cacl_gas_fee(
             }
             TransactionRequest::Bitcoin(_)
             | TransactionRequest::Tron(_)
-            | TransactionRequest::Solana(_) => {}
+            | TransactionRequest::Solana(_)
+            | TransactionRequest::Monero(_) => {}
         }
     }
 

@@ -25,6 +25,15 @@ Future<String> addBip39Wallet(
         walletSettings: walletSettings,
         additionalFtokens: additionalFtokens);
 
+Future<Bip39DiscoveredAccountInfo> deriveMoneroFirstAccount(
+        {required String mnemonicStr,
+        required int derivationType,
+        required NetworkConfigInfo primaryChain}) =>
+    RustLib.instance.api.crateApiWalletDeriveMoneroFirstAccount(
+        mnemonicStr: mnemonicStr,
+        derivationType: derivationType,
+        primaryChain: primaryChain);
+
 Future<String> addSkWallet(
         {required AddSKWalletParams params,
         required WalletSettingsInfo walletSettings,
@@ -266,6 +275,9 @@ class Bip39AddWalletParams {
   final String walletName;
   final String biometricType;
   final BigInt chainHash;
+  final int? derivationType;
+  final BigInt? restoreHeight;
+  final bool? isRestore;
 
   const Bip39AddWalletParams({
     required this.password,
@@ -276,6 +288,9 @@ class Bip39AddWalletParams {
     required this.walletName,
     required this.biometricType,
     required this.chainHash,
+    this.derivationType,
+    this.restoreHeight,
+    this.isRestore,
   });
 
   @override
@@ -287,7 +302,10 @@ class Bip39AddWalletParams {
       passphrase.hashCode ^
       walletName.hashCode ^
       biometricType.hashCode ^
-      chainHash.hashCode;
+      chainHash.hashCode ^
+      derivationType.hashCode ^
+      restoreHeight.hashCode ^
+      isRestore.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -301,5 +319,8 @@ class Bip39AddWalletParams {
           passphrase == other.passphrase &&
           walletName == other.walletName &&
           biometricType == other.biometricType &&
-          chainHash == other.chainHash;
+          chainHash == other.chainHash &&
+          derivationType == other.derivationType &&
+          restoreHeight == other.restoreHeight &&
+          isRestore == other.isRestore;
 }

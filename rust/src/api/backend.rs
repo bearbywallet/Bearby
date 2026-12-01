@@ -41,6 +41,7 @@ pub async fn load_service(path: &str) -> Result<BackgroundState, String> {
 }
 
 pub async fn stop_service() -> Result<(), String> {
+    zilpay::wallet::monero_wallet::clear_unlocked_xmr_sessions();
     let mut guard = BACKGROUND_SERVICE.write().await;
     if guard.is_some() {
         CORE.store(None);

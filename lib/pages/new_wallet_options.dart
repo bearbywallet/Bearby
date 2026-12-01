@@ -6,6 +6,7 @@ import 'package:bearby/l10n/app_localizations.dart';
 import 'package:bearby/mixins/status_bar.dart';
 import 'package:bearby/mixins/chain_route_args.dart';
 import 'package:bearby/components/wallet_options_shell.dart';
+import 'package:bearby/config/web3_constants.dart';
 import 'package:bearby/src/rust/models/provider.dart';
 import 'package:bearby/state/app_state.dart';
 import 'package:go_router/go_router.dart';
@@ -67,6 +68,7 @@ class _AddWalletOptionsPageState extends State<AddWalletOptionsPage>
               context.push(AppRoutes.restoreOptions, extra: {'chain': chain}),
         ),
         WalletListItem(
+          disabled: chain.slip44 == kMoneroSlip44,
           title: l10n.addWalletOptionsPairWithLedgerTitle,
           subtitle: l10n.addWalletOptionsPairWithLedgerSubtitle,
           icon: AppIconView(

@@ -1856,4 +1856,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String ledgerAccountTitle(int index) {
     return 'アカウント $index';
   }
+
+  @override
+  String get moneroSeedTypePolyseed => 'Polyseed (16)';
+
+  @override
+  String get moneroSeedTypeLegacy => 'レガシー (25)';
+
+  @override
+  String get moneroSeedTypeBip39 => 'BIP39';
+
+  @override
+  String get moneroRestoreHeightHint => '復元ブロック高（任意）';
 }

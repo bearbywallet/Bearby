@@ -10,6 +10,22 @@ pub fn gen_bip39_words(count: u8) -> Result<String, String> {
         .map_err(|e| e.to_string())
 }
 
+pub fn gen_polyseed_words() -> Result<String, String> {
+    Ok(zilpay::crypto::monero_seed_utils::gen_polyseed_phrase()
+        .expose_secret()
+        .to_string())
+}
+
+pub fn gen_monero_legacy_words() -> Result<String, String> {
+    Ok(zilpay::crypto::monero_seed_utils::gen_monero_legacy_phrase()
+        .expose_secret()
+        .to_string())
+}
+
+pub fn get_monero_legacy_wordlist() -> Vec<String> {
+    zilpay::crypto::monero_seed_utils::monero_legacy_english_wordlist()
+}
+
 pub fn check_not_exists_bip39_words(words: Vec<String>, _lang: String) -> Vec<usize> {
     // TODO: add more lang for bip39.
     let words = words

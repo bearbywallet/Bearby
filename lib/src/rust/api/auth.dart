@@ -6,6 +6,8 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+void lockWallets() => RustLib.instance.api.crateApiAuthLockWallets();
+
 Future<bool> tryUnlockWithSession({required BigInt walletIndex}) =>
     RustLib.instance.api
         .crateApiAuthTryUnlockWithSession(walletIndex: walletIndex);

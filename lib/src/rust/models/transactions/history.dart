@@ -6,6 +6,7 @@
 import '../../frb_generated.dart';
 import 'base_token.dart';
 import 'btc.dart';
+import 'monero.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'solana.dart';
 import 'transaction_metadata.dart';
@@ -19,6 +20,7 @@ class HistoricalTransactionInfo {
   final TransactionBitcoin? btc;
   final TransactionTron? tron;
   final TransactionSolana? solana;
+  final MoneroHistoryInfo? monero;
   final String? signedMessage;
   final BigInt timestamp;
 
@@ -30,6 +32,7 @@ class HistoricalTransactionInfo {
     this.btc,
     this.tron,
     this.solana,
+    this.monero,
     this.signedMessage,
     required this.timestamp,
   });
@@ -43,6 +46,7 @@ class HistoricalTransactionInfo {
       btc.hashCode ^
       tron.hashCode ^
       solana.hashCode ^
+      monero.hashCode ^
       signedMessage.hashCode ^
       timestamp.hashCode;
 
@@ -58,6 +62,7 @@ class HistoricalTransactionInfo {
           btc == other.btc &&
           tron == other.tron &&
           solana == other.solana &&
+          monero == other.monero &&
           signedMessage == other.signedMessage &&
           timestamp == other.timestamp;
 }

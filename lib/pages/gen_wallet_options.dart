@@ -59,7 +59,7 @@ class _GenWalletOptionsPageState extends State<GenWalletOptionsPage>
         WalletListItem(
           title: l10n.genWalletOptionsPrivateKeyTitle,
           subtitle: l10n.genWalletOptionsPrivateKeySubtitle,
-          disabled: chain.slip44 == kBitcoinlip44,
+          disabled: chain.slip44 == kBitcoinlip44 || chain.slip44 == kMoneroSlip44,
           icon: AppIconView(
             icon: AppIcon.bincode,
             size: 35,

@@ -8,14 +8,17 @@ import 'package:bearby/components/button.dart';
 import 'package:bearby/components/custom_app_bar.dart';
 import 'package:bearby/components/mnemonic_word_input.dart';
 import 'package:bearby/components/modal_drag_handle.dart';
+import 'package:bearby/components/monero_seed_type_selector.dart';
 import 'package:bearby/components/tile_button.dart';
 import 'package:bearby/components/wor_count_selector.dart';
+import 'package:bearby/config/web3_constants.dart';
 import 'package:bearby/l10n/app_localizations.dart';
 import 'package:bearby/mixins/adaptive_size.dart';
 import 'package:bearby/mixins/chain_route_args.dart';
 import 'package:bearby/mixins/status_bar.dart';
 import 'package:bearby/modals/backup_confirmation_modal.dart';
 import 'package:bearby/router.dart';
+import 'package:bearby/src/rust/api/methods.dart';
 import 'package:bearby/src/rust/models/provider.dart';
 import 'package:bearby/state/app_state.dart';
 import 'package:bearby/theme/app_theme.dart';
@@ -34,10 +37,14 @@ class _CreateAccountPageState extends State<SecretPhraseGeneratorPage>
     with StatusBarMixin, ChainRouteArgsMixin {
   List<String> _mnemonicWords = [];
   int _count = 24;
+  int _derivationType = 0;
+  bool _moneroInitialized = false;
   Bip39Language _selectedLanguage = Bip39Language.english;
   bool _hasBackupWords = false;
   bool _isCopied = false;
   NetworkConfigInfo? _chain;
+
+  bool get _isMonero => _chain?.slip44 == kMoneroSlip44;
 
   @override
   void initState() {
@@ -49,17 +56,35 @@ class _CreateAccountPageState extends State<SecretPhraseGeneratorPage>
   void didChangeDependencies() {
     super.didChangeDependencies();
     bootstrapChainArg(_chain, (chain) {
+      final shouldInitMonero =
+          chain.slip44 == kMoneroSlip44 && !_moneroInitialized;
       setState(() {
         _chain = chain;
+        if (shouldInitMonero) {
+          _moneroInitialized = true;
+          _derivationType = 1;
+        }
       });
+      if (shouldInitMonero) {
+        _regenerateMnemonicWords();
+      }
     });
   }
 
   Future<void> _regenerateMnemonicWords() async {
-    final words = await Bip39WordlistService.instance.generateWords(
-      count: _count,
-      language: _selectedLanguage,
-    );
+    final List<String> words;
+    if (_derivationType == 1) {
+      final phrase = await genPolyseedWords();
+      words = phrase.trim().split(RegExp(r'\s+'));
+    } else if (_derivationType == 2) {
+      final phrase = await genMoneroLegacyWords();
+      words = phrase.trim().split(RegExp(r'\s+'));
+    } else {
+      words = await Bip39WordlistService.instance.generateWords(
+        count: _count,
+        language: _selectedLanguage,
+      );
+    }
 
     if (!mounted) return;
     setState(() {
@@ -272,56 +297,70 @@ class _CreateAccountPageState extends State<SecretPhraseGeneratorPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: WordCountSelector(
-                                wordCounts: const [12, 15, 18, 21, 24],
-                                selectedCount: _count,
-                                onCountChanged: (newCount) {
-                                  setState(() {
-                                    _count = newCount;
-                                  });
-                                  _regenerateMnemonicWords();
-                                },
+                        if (_isMonero) ...[
+                          MoneroSeedTypeSelector(
+                            selectedType: _derivationType,
+                            onTypeChanged: (newType) {
+                              if (newType == _derivationType) return;
+                              setState(() {
+                                _derivationType = newType;
+                              });
+                              _regenerateMnemonicWords();
+                            },
+                          ),
+                          if (_derivationType == 0) const SizedBox(height: 10),
+                        ],
+                        if (_derivationType == 0)
+                          Row(
+                            children: [
+                              Expanded(
+                                child: WordCountSelector(
+                                  wordCounts: const [12, 15, 18, 21, 24],
+                                  selectedCount: _count,
+                                  onCountChanged: (newCount) {
+                                    setState(() {
+                                      _count = newCount;
+                                    });
+                                    _regenerateMnemonicWords();
+                                  },
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            GestureDetector(
-                              key: const ValueKey('bip39_lang_selector'),
-                              onTap: () => _showLanguagePicker(theme),
-                              behavior: HitTestBehavior.opaque,
-                              child: Container(
-                                height: 48,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: theme.cardBackground
-                                      .withValues(alpha: 0.6),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _selectedLanguage.badge,
-                                      style: const TextStyle(fontSize: 15),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _selectedLanguage.shortCode,
-                                      style: theme.labelMedium.copyWith(
-                                        color: theme.textPrimary,
-                                        fontWeight: FontWeight.w600,
+                              const SizedBox(width: 8),
+                              GestureDetector(
+                                key: const ValueKey('bip39_lang_selector'),
+                                onTap: () => _showLanguagePicker(theme),
+                                behavior: HitTestBehavior.opaque,
+                                child: Container(
+                                  height: 48,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: theme.cardBackground
+                                        .withValues(alpha: 0.6),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _selectedLanguage.badge,
+                                        style: const TextStyle(fontSize: 15),
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        _selectedLanguage.shortCode,
+                                        style: theme.labelMedium.copyWith(
+                                          color: theme.textPrimary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
                         const SizedBox(height: 12),
                         Expanded(
                           child: _buildMatrixGrid(theme),
@@ -398,6 +437,8 @@ class _CreateAccountPageState extends State<SecretPhraseGeneratorPage>
                                   extra: {
                                     'bip39': _mnemonicWords,
                                     'chain': _chain,
+                                    'derivation_type': _derivationType,
+                                    'is_restore': false,
                                   });
                             },
                             borderRadius: 30.0,

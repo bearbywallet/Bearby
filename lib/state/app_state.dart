@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:bearby/src/rust/api/utils.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:bearby/ledger/ledger_view_controller.dart';
 import 'package:bearby/mixins/gas_eip1559.dart';
 import 'package:bearby/config/storage_keys.dart';
+import 'package:bearby/src/rust/api/auth.dart';
 import 'package:bearby/src/rust/api/local_storage.dart';
 import 'package:bearby/src/rust/api/backend.dart';
 import 'package:bearby/src/rust/api/book.dart';
@@ -42,6 +44,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool _browserUrlBarTop = false;
   bool _isSyncingBalances = false;
   bool _isSyncingRates = false;
+  final Map<BigInt, Future<void>> _inFlightBalanceSyncs = {};
 
   final Brightness _systemBrightness =
       PlatformDispatcher.instance.platformBrightness;
@@ -65,6 +68,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void clearAuthentication() {
+    lockWallets();
     _selectedWallet = -1;
     notifyListeners();
   }
@@ -208,15 +212,32 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Wraps the Rust balance sync so token amount UI can react while it runs.
-  Future<void> syncBalancesTracked({required BigInt walletIndex}) async {
-    _isSyncingBalances = true;
-    notifyListeners();
-    try {
-      await syncBalances(walletIndex: walletIndex);
-    } finally {
-      _isSyncingBalances = false;
-      notifyListeners();
+  /// Concurrent calls for the same [walletIndex] coalesce onto the in-flight future.
+  Future<void> syncBalancesTracked({required BigInt walletIndex}) {
+    final existing = _inFlightBalanceSyncs[walletIndex];
+    if (existing != null) {
+      return existing;
     }
+
+    final completer = Completer<void>();
+    _inFlightBalanceSyncs[walletIndex] = completer.future;
+
+    () async {
+      _isSyncingBalances = true;
+      notifyListeners();
+      try {
+        await syncBalances(walletIndex: walletIndex);
+        completer.complete();
+      } catch (e, st) {
+        completer.completeError(e, st);
+      } finally {
+        _inFlightBalanceSyncs.remove(walletIndex);
+        _isSyncingBalances = _inFlightBalanceSyncs.isNotEmpty;
+        notifyListeners();
+      }
+    }();
+
+    return completer.future;
   }
 
   Future<void> syncRates({bool force = false}) async {

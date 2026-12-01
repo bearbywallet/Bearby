@@ -3,6 +3,7 @@ import 'package:bearby/config/web3_constants.dart';
 import 'package:bearby/src/rust/models/transactions/btc.dart';
 import 'package:bearby/src/rust/models/transactions/history.dart';
 import 'package:bearby/src/rust/models/transactions/base_token.dart';
+import 'package:bearby/src/rust/models/transactions/monero.dart';
 import 'package:bearby/src/rust/models/transactions/solana.dart';
 import 'package:bearby/src/rust/models/transactions/tron.dart';
 
@@ -231,6 +232,7 @@ extension HistoricalTransactionInfoExt on HistoricalTransactionInfo {
   TransactionBitcoin? get btcReceipt => btc;
   TransactionTron? get tronReceipt => tron;
   TransactionSolana? get solanaReceipt => solana;
+  MoneroHistoryInfo? get moneroReceipt => monero;
 
   ParsedSignedMessage? get parsedSignedMessage {
     if (signedMessage == null) return null;
@@ -249,6 +251,7 @@ extension HistoricalTransactionInfoExt on HistoricalTransactionInfo {
   bool get isBtcTransaction => btc != null;
   bool get isTronTransaction => tron != null;
   bool get isSolanaTransaction => solana != null;
+  bool get isMoneroTransaction => monero != null;
 
   String get chainType {
     if (evm != null) return 'EVM';
@@ -256,11 +259,13 @@ extension HistoricalTransactionInfoExt on HistoricalTransactionInfo {
     if (btc != null) return 'BTC';
     if (tron != null) return 'Tron';
     if (solana != null) return 'Solana';
+    if (monero != null) return 'XMR';
     return 'Unknown';
   }
 
   String get transactionHash {
     return metadata.hash ??
+        monero?.txHash ??
         tron?.txId ??
         solana?.txId ??
         evmReceipt?.transactionHash ??
@@ -277,6 +282,9 @@ extension HistoricalTransactionInfoExt on HistoricalTransactionInfo {
   BigInt get chainHash => metadata.chainHash;
 
   String get sender {
+    if (monero != null) {
+      return monero!.from;
+    }
     if (btc != null) {
       return btc?.input.firstOrNull?.previousOutput.txid ?? '';
     }
@@ -287,6 +295,9 @@ extension HistoricalTransactionInfoExt on HistoricalTransactionInfo {
   }
 
   String get recipient {
+    if (monero != null) {
+      return monero!.to;
+    }
     if (btc != null || tron != null || solana != null) {
       return '';
     }
@@ -307,11 +318,19 @@ extension HistoricalTransactionInfoExt on HistoricalTransactionInfo {
   BigInt? get effectiveGasPrice => evmReceipt?.effectiveGasPrice;
   BigInt? get blobGasUsed => evmReceipt?.blobGasUsed;
   BigInt? get blobGasPrice => evmReceipt?.blobGasPrice;
-  BigInt? get blockNumber =>
-      evmReceipt?.blockNumber ?? scillaReceipt?.blockNumber;
+  BigInt? get blockNumber {
+    if (monero != null && monero!.blockNumber > BigInt.zero) {
+      return monero!.blockNumber;
+    }
+    return evmReceipt?.blockNumber ?? scillaReceipt?.blockNumber;
+  }
+
   int? get statusCode => evmReceipt?.statusCode ?? scillaReceipt?.statusCode;
 
   String get amount {
+    if (monero != null) {
+      return monero!.amount;
+    }
     if (btc != null && metadata.tokenInfo?.value == null) {
       final total = btc!.output.fold<BigInt>(
         BigInt.zero,
@@ -326,6 +345,10 @@ extension HistoricalTransactionInfoExt on HistoricalTransactionInfo {
   }
 
   BigInt get fee {
+    if (monero != null) {
+      return BigInt.tryParse(monero!.fee) ?? BigInt.zero;
+    }
+
     if (btc != null) {
       return btc?.fee ?? BigInt.zero;
     }

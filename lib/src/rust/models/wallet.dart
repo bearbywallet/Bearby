@@ -158,6 +158,7 @@ class WalletInfo {
   final BigInt chainHash;
   final int slip44;
   final int bip;
+  final int derivationType;
 
   const WalletInfo({
     required this.walletType,
@@ -171,6 +172,7 @@ class WalletInfo {
     required this.chainHash,
     required this.slip44,
     required this.bip,
+    required this.derivationType,
   });
 
   @override
@@ -185,7 +187,8 @@ class WalletInfo {
       settings.hashCode ^
       chainHash.hashCode ^
       slip44.hashCode ^
-      bip.hashCode;
+      bip.hashCode ^
+      derivationType.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -202,5 +205,6 @@ class WalletInfo {
           settings == other.settings &&
           chainHash == other.chainHash &&
           slip44 == other.slip44 &&
-          bip == other.bip;
+          bip == other.bip &&
+          derivationType == other.derivationType;
 }

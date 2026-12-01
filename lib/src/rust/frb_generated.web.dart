@@ -53,6 +53,7 @@ import 'models/transactions/base_token.dart';
 import 'models/transactions/btc.dart';
 import 'models/transactions/evm.dart';
 import 'models/transactions/history.dart';
+import 'models/transactions/monero.dart';
 import 'models/transactions/request.dart';
 import 'models/transactions/scilla.dart';
 import 'models/transactions/solana.dart';
@@ -236,6 +237,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LedgerParamsInput dco_decode_box_autoadd_ledger_params_input(dynamic raw);
 
   @protected
+  MoneroHistoryInfo dco_decode_box_autoadd_monero_history_info(dynamic raw);
+
+  @protected
   NetworkConfigInfo dco_decode_box_autoadd_network_config_info(dynamic raw);
 
   @protected
@@ -279,6 +283,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TransactionBitcoin dco_decode_box_autoadd_transaction_bitcoin(dynamic raw);
 
   @protected
+  TransactionMoneroInfo dco_decode_box_autoadd_transaction_monero_info(
+      dynamic raw);
+
+  @protected
   TransactionRequestEVM dco_decode_box_autoadd_transaction_request_evm(
       dynamic raw);
 
@@ -301,7 +309,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TransactionTron dco_decode_box_autoadd_transaction_tron(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_8(dynamic raw);
 
   @protected
   UniswapMeta dco_decode_box_autoadd_uniswap_meta(dynamic raw);
@@ -539,6 +553,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MerkleProof dco_decode_merkle_proof(dynamic raw);
 
   @protected
+  MoneroHistoryInfo dco_decode_monero_history_info(dynamic raw);
+
+  @protected
   NetworkConfigInfo dco_decode_network_config_info(dynamic raw);
 
   @protected
@@ -567,6 +584,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
+  MoneroHistoryInfo? dco_decode_opt_box_autoadd_monero_history_info(
+      dynamic raw);
+
+  @protected
   ProviderQuote? dco_decode_opt_box_autoadd_provider_quote(dynamic raw);
 
   @protected
@@ -578,6 +599,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TransactionBitcoin? dco_decode_opt_box_autoadd_transaction_bitcoin(
+      dynamic raw);
+
+  @protected
+  TransactionMoneroInfo? dco_decode_opt_box_autoadd_transaction_monero_info(
       dynamic raw);
 
   @protected
@@ -603,7 +628,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TransactionTron? dco_decode_opt_box_autoadd_transaction_tron(dynamic raw);
 
   @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
 
   @protected
   List<String>? dco_decode_opt_list_String(dynamic raw);
@@ -727,6 +758,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TransactionMetadataInfo dco_decode_transaction_metadata_info(dynamic raw);
+
+  @protected
+  TransactionMoneroInfo dco_decode_transaction_monero_info(dynamic raw);
 
   @protected
   TransactionRequestEVM dco_decode_transaction_request_evm(dynamic raw);
@@ -990,6 +1024,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  MoneroHistoryInfo sse_decode_box_autoadd_monero_history_info(
+      SseDeserializer deserializer);
+
+  @protected
   NetworkConfigInfo sse_decode_box_autoadd_network_config_info(
       SseDeserializer deserializer);
 
@@ -1038,6 +1076,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  TransactionMoneroInfo sse_decode_box_autoadd_transaction_monero_info(
+      SseDeserializer deserializer);
+
+  @protected
   TransactionRequestEVM sse_decode_box_autoadd_transaction_request_evm(
       SseDeserializer deserializer);
 
@@ -1062,7 +1104,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
   UniswapMeta sse_decode_box_autoadd_uniswap_meta(SseDeserializer deserializer);
@@ -1331,6 +1379,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MerkleProof sse_decode_merkle_proof(SseDeserializer deserializer);
 
   @protected
+  MoneroHistoryInfo sse_decode_monero_history_info(
+      SseDeserializer deserializer);
+
+  @protected
   NetworkConfigInfo sse_decode_network_config_info(
       SseDeserializer deserializer);
 
@@ -1363,6 +1415,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  MoneroHistoryInfo? sse_decode_opt_box_autoadd_monero_history_info(
+      SseDeserializer deserializer);
+
+  @protected
   ProviderQuote? sse_decode_opt_box_autoadd_provider_quote(
       SseDeserializer deserializer);
 
@@ -1375,6 +1431,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TransactionBitcoin? sse_decode_opt_box_autoadd_transaction_bitcoin(
+      SseDeserializer deserializer);
+
+  @protected
+  TransactionMoneroInfo? sse_decode_opt_box_autoadd_transaction_monero_info(
       SseDeserializer deserializer);
 
   @protected
@@ -1403,7 +1463,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
@@ -1540,6 +1606,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TransactionMetadataInfo sse_decode_transaction_metadata_info(
+      SseDeserializer deserializer);
+
+  @protected
+  TransactionMoneroInfo sse_decode_transaction_monero_info(
       SseDeserializer deserializer);
 
   @protected
@@ -1815,6 +1885,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       LedgerParamsInput self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_monero_history_info(
+      MoneroHistoryInfo self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_network_config_info(
       NetworkConfigInfo self, SseSerializer serializer);
 
@@ -1867,6 +1941,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       TransactionBitcoin self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_transaction_monero_info(
+      TransactionMoneroInfo self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_transaction_request_evm(
       TransactionRequestEVM self, SseSerializer serializer);
 
@@ -1891,7 +1969,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       TransactionTron self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_uniswap_meta(
@@ -2172,6 +2256,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_merkle_proof(MerkleProof self, SseSerializer serializer);
 
   @protected
+  void sse_encode_monero_history_info(
+      MoneroHistoryInfo self, SseSerializer serializer);
+
+  @protected
   void sse_encode_network_config_info(
       NetworkConfigInfo self, SseSerializer serializer);
 
@@ -2205,6 +2293,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       PlatformInt64? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_monero_history_info(
+      MoneroHistoryInfo? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_provider_quote(
       ProviderQuote? self, SseSerializer serializer);
 
@@ -2217,6 +2309,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_transaction_bitcoin(
       TransactionBitcoin? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_transaction_monero_info(
+      TransactionMoneroInfo? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_transaction_request_evm(
@@ -2243,7 +2339,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       TransactionTron? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
@@ -2383,6 +2485,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_transaction_metadata_info(
       TransactionMetadataInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_transaction_monero_info(
+      TransactionMoneroInfo self, SseSerializer serializer);
 
   @protected
   void sse_encode_transaction_request_evm(

@@ -7,6 +7,7 @@ import 'package:bearby/components/custom_app_bar.dart';
 import 'package:bearby/components/option_list.dart';
 import 'package:bearby/components/smart_input.dart';
 import 'package:bearby/config/pq.dart';
+import 'package:bearby/config/storage_keys.dart';
 import 'package:bearby/mixins/adaptive_size.dart';
 import 'package:bearby/mixins/preprocess_url.dart';
 import 'package:bearby/mixins/status_bar.dart';
@@ -65,13 +66,24 @@ class _SetupNetworkSettingsPageState extends State<SetupNetworkSettingsPage>
 
   Future<void> _loadChains() async {
     try {
-      final (mainnetChains, _) = await loadBundledNetworks();
+      final appState = Provider.of<AppState>(context, listen: false);
+      final (mainnetChains, testnetChains) = await loadBundledNetworks();
+      final enabledStr =
+          await appState.storage.get_(key: StorageKeys.testnetEnabled);
+      final testnetEnabled = enabledStr == 'true';
 
       final storedProviders = await getProviders();
+      final bundledChains = testnetEnabled
+          ? [...mainnetChains, ...testnetChains]
+          : mainnetChains;
 
       if (!mounted) return;
       setState(() {
-        networks = _appendUniqueNetworks(storedProviders, mainnetChains);
+        networks = _appendUniqueNetworks(
+          storedProviders,
+          bundledChains,
+          includeTestnet: testnetEnabled,
+        );
         selectedNetwork ??= networks.isNotEmpty ? networks.first : null;
       });
     } catch (e) {
@@ -84,13 +96,14 @@ class _SetupNetworkSettingsPageState extends State<SetupNetworkSettingsPage>
 
   List<NetworkConfigInfo> _appendUniqueNetworks(
       List<NetworkConfigInfo> storedProviders,
-      List<NetworkConfigInfo> jsonChains) {
+      List<NetworkConfigInfo> jsonChains,
+      {bool includeTestnet = false}) {
     final Set<String> jsonNetworkIds =
         jsonChains.map(_createNetworkIdentifier).toSet();
     final List<NetworkConfigInfo> uniqueStoredNetworks = [];
 
     for (final provider in storedProviders) {
-      if (!(provider.testnet ?? false)) {
+      if (includeTestnet || !(provider.testnet ?? false)) {
         final identifier = _createNetworkIdentifier(provider);
         if (!jsonNetworkIds.contains(identifier)) {
           uniqueStoredNetworks.add(provider);
@@ -102,7 +115,7 @@ class _SetupNetworkSettingsPageState extends State<SetupNetworkSettingsPage>
   }
 
   String _createNetworkIdentifier(NetworkConfigInfo network) {
-    return '${network.slip44}|${network.chain}';
+    return '${network.slip44}|${network.chainId}|${network.name.toLowerCase()}';
   }
 
   OptionItem _buildNetworkItem(NetworkConfigInfo chain, AppTheme theme) {

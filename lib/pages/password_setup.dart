@@ -54,6 +54,8 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
   bool _useDeviceAuth = true;
   bool _zilLegacy = false;
   bool _bypassChecksumValidation = false;
+  int _derivationType = 0;
+  bool _isRestore = false;
 
   String? _errorMessage;
   bool _disabled = false;
@@ -71,6 +73,7 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
   final _walletNameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _restoreHeightController = TextEditingController();
   final _passwordInputKey = GlobalKey<SmartInputState>();
   final _confirmPasswordInputKey = GlobalKey<SmartInputState>();
 
@@ -88,6 +91,8 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
     final chain = args?['chain'] as NetworkConfigInfo?;
     final keys = args?['keys'] as KeyPairInfo?;
     final bypassChecksumValidation = args?['ignore_checksum'] as bool?;
+    final derivationType = (args?['derivation_type'] as int?) ?? 0;
+    final isRestore = (args?['is_restore'] as bool?) ?? false;
 
     if (bip39 == null && chain == null && keys == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -99,6 +104,8 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
         _chain = chain;
         _keys = keys;
         _bypassChecksumValidation = bypassChecksumValidation ?? false;
+        _derivationType = derivationType;
+        _isRestore = isRestore;
 
         if (_chain?.slip44 == kZilliqaSlip44) {
           _zilLegacy = true;
@@ -108,11 +115,19 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
       });
 
       if (bip39 != null && chain != null) {
-        _scanFuture = _startAccountDiscovery(
-          mnemonicWords: List<String>.from(bip39),
-          chain: chain,
-          mnemonicCheck: !(bypassChecksumValidation ?? false),
-        );
+        if (derivationType != 0) {
+          _scanFuture = _startMoneroAccountDerivation(
+            mnemonicWords: List<String>.from(bip39),
+            derivationType: derivationType,
+            chain: chain,
+          );
+        } else {
+          _scanFuture = _startAccountDiscovery(
+            mnemonicWords: List<String>.from(bip39),
+            chain: chain,
+            mnemonicCheck: !(bypassChecksumValidation ?? false),
+          );
+        }
       }
     }
 
@@ -141,6 +156,7 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _walletNameController.dispose();
+    _restoreHeightController.dispose();
     _btnController.dispose();
     super.dispose();
   }
@@ -251,6 +267,36 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
     }
 
     return byHash.values.toList();
+  }
+
+  Future<void> _startMoneroAccountDerivation({
+    required List<String> mnemonicWords,
+    required int derivationType,
+    required NetworkConfigInfo chain,
+  }) async {
+    final mnemonicStr = mnemonicWords.join(' ').trim();
+    if (mnemonicStr.isEmpty) return;
+
+    try {
+      final firstAccount = await deriveMoneroFirstAccount(
+        mnemonicStr: mnemonicStr,
+        derivationType: derivationType,
+        primaryChain: chain,
+      );
+      if (mounted) {
+        setState(() {
+          _discoveredAccounts = [firstAccount];
+          _scanChains = [chain];
+          _isScanningAccounts = false;
+          _scannedAccountsCount = 1;
+        });
+      }
+    } catch (e) {
+      debugPrint("Error deriving Monero account: $e");
+      if (mounted) {
+        setState(() => _isScanningAccounts = false);
+      }
+    }
   }
 
   Future<void> _startAccountDiscovery({
@@ -444,6 +490,10 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
                 .toList()
             : [(BigInt.zero, l10n.addAccountPageDefaultName(0))];
 
+        final rawHeight = _restoreHeightController.text.trim();
+        final BigInt? restoreHeight =
+            rawHeight.isNotEmpty ? BigInt.tryParse(rawHeight) : null;
+
         Bip39AddWalletParams params = Bip39AddWalletParams(
           password: _passwordController.text,
           mnemonicStr: _bip39List!.join(' '),
@@ -453,6 +503,9 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
           biometricType: biometricType,
           chainHash: chainHash,
           mnemonicCheck: !_bypassChecksumValidation,
+          derivationType: _derivationType,
+          restoreHeight: restoreHeight,
+          isRestore: _isRestore,
         );
 
         await addBip39Wallet(
@@ -654,6 +707,23 @@ class _PasswordSetupPageState extends State<PasswordSetupPage>
                               });
                             },
                           ),
+                          if (_isRestore &&
+                              _chain?.slip44 == kMoneroSlip44 &&
+                              _derivationType != 1) ...[
+                            SizedBox(height: adaptivePadding),
+                            SmartInput(
+                              controller: _restoreHeightController,
+                              hint: AppLocalizations.of(context)!
+                                  .moneroRestoreHeightHint,
+                              keyboardType: TextInputType.number,
+                              height: inputHeight,
+                              fontSize: 16,
+                              disabled: _disabled,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
+                              focusedBorderColor: theme.primaryPurple,
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           if (_errorMessage != null)
                             GlassMessage(

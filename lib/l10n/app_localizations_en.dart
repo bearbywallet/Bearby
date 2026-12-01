@@ -1859,4 +1859,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String ledgerAccountTitle(int index) {
     return 'Account $index';
   }
+
+  @override
+  String get moneroSeedTypePolyseed => 'Polyseed (16)';
+
+  @override
+  String get moneroSeedTypeLegacy => 'Legacy (25)';
+
+  @override
+  String get moneroSeedTypeBip39 => 'BIP39';
+
+  @override
+  String get moneroRestoreHeightHint => 'Restore block height (optional)';
 }

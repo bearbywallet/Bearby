@@ -1856,4 +1856,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String ledgerAccountTitle(int index) {
     return '账户 $index';
   }
+
+  @override
+  String get moneroSeedTypePolyseed => 'Polyseed (16)';
+
+  @override
+  String get moneroSeedTypeLegacy => '传统 (25)';
+
+  @override
+  String get moneroSeedTypeBip39 => 'BIP39';
+
+  @override
+  String get moneroRestoreHeightHint => '恢复区块高度（可选）';
 }

@@ -102,6 +102,7 @@ pub struct WalletInfo {
     pub chain_hash: u64,
     pub slip44: u32,
     pub bip: u32,
+    pub derivation_type: u8,
 }
 
 impl TryFrom<&Wallet> for WalletInfo {
@@ -141,6 +142,7 @@ impl TryFrom<&Wallet> for WalletInfo {
             bip: data.bip,
             chain_hash: data.chain_hash,
             slip44: data.slip44,
+            derivation_type: data.derivation_type,
             auth_type: data.biometric_type.into(),
             wallet_name: data.wallet_name,
             wallet_type: data.wallet_type.to_str(),

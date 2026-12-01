@@ -40,6 +40,12 @@ Future<List<(String, String)>> getCurrenciesTickets() =>
 Future<bool> bip39ChecksumValid({required String words}) =>
     RustLib.instance.api.crateApiUtilsBip39ChecksumValid(words: words);
 
+bool polyseedChecksumValid({required String words}) =>
+    RustLib.instance.api.crateApiUtilsPolyseedChecksumValid(words: words);
+
+bool moneroLegacyChecksumValid({required String words}) =>
+    RustLib.instance.api.crateApiUtilsMoneroLegacyChecksumValid(words: words);
+
 (String, int) toWei({required String value, required int decimals}) =>
     RustLib.instance.api.crateApiUtilsToWei(value: value, decimals: decimals);
 

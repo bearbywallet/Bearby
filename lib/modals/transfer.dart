@@ -111,6 +111,7 @@ class _ConfirmTransactionContentState
   bool get isBTC => widget.tx.btc != null;
   bool get isTron => widget.tx.tron != null;
   bool get isSolana => widget.tx.solana != null;
+  bool get isMonero => widget.tx.monero != null;
 
   BigInt get _signAccountIndex =>
       widget.accountIndex ??
@@ -138,7 +139,7 @@ class _ConfirmTransactionContentState
       return BigInt.zero;
     }
 
-    if (isBTC || isTron) {
+    if (isBTC || isTron || isMonero) {
       return current;
     }
 
@@ -188,6 +189,10 @@ class _ConfirmTransactionContentState
     final params = _txParamsInfo;
     if (params == null) return true;
     if (widget.tx.tron != null) return false;
+    if (isMonero) {
+      final fee = BigInt.tryParse(params.current) ?? BigInt.zero;
+      return fee == BigInt.zero || _loading;
+    }
 
     return (params.gasPrice == BigInt.zero &&
             params.maxPriorityFee == BigInt.zero &&
@@ -419,8 +424,8 @@ class _ConfirmTransactionContentState
                             timeDiffBlock:
                                 appState.chain?.diffBlockTime.toInt() ?? 10,
                             txParamsInfo: _txParamsInfo,
-                            isFeeFixed: isBTC || isTron || isSolana,
-                            isBTC: isBTC,
+                            isFeeFixed: isBTC || isTron || isSolana || isMonero,
+                            isBTC: isBTC || isMonero,
                             disabled: _isDisabled,
                             onGasOptionChanged: (option, selectedValue) async {
                               final currentParams = _txParamsInfo;
@@ -445,7 +450,7 @@ class _ConfirmTransactionContentState
                             textColor: textColor,
                             secondaryColor: secondaryColor,
                           ),
-                          if (!isBTC && !isSolana && !isTron)
+                          if (!isBTC && !isSolana && !isTron && !isMonero)
                             Align(
                               alignment: Alignment.centerRight,
                               child: InkWell(

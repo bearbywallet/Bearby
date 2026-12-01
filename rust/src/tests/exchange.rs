@@ -83,6 +83,9 @@ mod exchange_tests {
             wallet_name: "ETH Wallet".to_string(),
             biometric_type: "none".to_string(),
             chain_hash: eth_chain.hash(),
+            derivation_type: None,
+            restore_height: None,
+            is_restore: None,
         };
 
         add_bip39_wallet(params, wallet_settings, vec![])

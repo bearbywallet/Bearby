@@ -678,5 +678,9 @@
   },
   "@aboutPageLegalTitle": {
     "description": "Title for legal section on AboutPage"
-  }
+  },
+  "moneroSeedTypePolyseed": "Polyseed (16)",
+  "moneroSeedTypeLegacy": "Legacy (25)",
+  "moneroSeedTypeBip39": "BIP39",
+  "moneroRestoreHeightHint": "Высота блока восстановления (опционально)"
 }

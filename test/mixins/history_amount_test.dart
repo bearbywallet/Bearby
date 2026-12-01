@@ -3,8 +3,10 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bearby/mixins/history_amount.dart';
+import 'package:bearby/mixins/transaction_parsing.dart';
 import 'package:bearby/src/rust/models/transactions/btc.dart';
 import 'package:bearby/src/rust/models/transactions/history.dart';
+import 'package:bearby/src/rust/models/transactions/monero.dart';
 import 'package:bearby/src/rust/models/transactions/transaction_metadata.dart';
 
 HistoricalTransactionInfo _tx({
@@ -15,6 +17,7 @@ HistoricalTransactionInfo _tx({
   String? evm,
   String? scilla,
   TransactionBitcoin? btc,
+  MoneroHistoryInfo? monero,
   String? signedMessage,
   BigInt? timestamp,
 }) {
@@ -29,6 +32,7 @@ HistoricalTransactionInfo _tx({
     evm: evm,
     scilla: scilla,
     btc: btc,
+    monero: monero,
     signedMessage: signedMessage,
     timestamp: timestamp ?? BigInt.from(1700000000),
   );
@@ -182,6 +186,45 @@ void main() {
         resolveTxFlow(transaction: tx, accountAddress: null),
         TxFlow.outgoing,
       );
+    });
+
+    test('Monero incoming and outgoing parsing and flow', () {
+      final incoming = _tx(
+        monero: MoneroHistoryInfo(
+          txHash: 'a' * 64,
+          from: '',
+          to: '55BScWfUCysJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmJ7suhUXwdrDJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmCbtqiEG',
+          amount: '1000000000000',
+          fee: '0',
+          blockNumber: BigInt.from(2500000),
+          isIncoming: true,
+        ),
+      );
+      expect(
+        resolveTxFlow(transaction: incoming, accountAddress: null),
+        TxFlow.incoming,
+      );
+      expect(incoming.chainType, 'XMR');
+      expect(incoming.amount, '1000000000000');
+      expect(incoming.transactionHash, 'a' * 64);
+
+      final outgoing = _tx(
+        monero: MoneroHistoryInfo(
+          txHash: 'b' * 64,
+          from: '55BScWfUCysJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmJ7suhUXwdrDJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmCbtqiEG',
+          to: '55BScWfUCysJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmJ7suhUXwdrDJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmCbtqiEG',
+          amount: '500000000000',
+          fee: '15000000',
+          blockNumber: BigInt.zero,
+          isIncoming: false,
+        ),
+      );
+      expect(
+        resolveTxFlow(transaction: outgoing, accountAddress: null),
+        TxFlow.outgoing,
+      );
+      expect(outgoing.fee, BigInt.from(15000000));
+      expect(outgoing.blockNumber, isNull);
     });
   });
 }

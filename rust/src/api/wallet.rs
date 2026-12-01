@@ -62,6 +62,9 @@ pub struct Bip39AddWalletParams {
     pub wallet_name: String,
     pub biometric_type: String,
     pub chain_hash: u64,
+    pub derivation_type: Option<u8>,
+    pub restore_height: Option<u64>,
+    pub is_restore: Option<bool>,
 }
 
 pub async fn add_bip39_wallet(
@@ -78,7 +81,12 @@ pub async fn add_bip39_wallet(
         wallet_name,
         biometric_type,
         chain_hash,
+        derivation_type,
+        restore_height,
+        is_restore,
     } = params;
+    let derivation_type = derivation_type.unwrap_or(0);
+    let is_restore = is_restore.unwrap_or(false);
     let ftokens = additional_ftokens
         .into_iter()
         .map(TryFrom::try_from)
@@ -92,23 +100,78 @@ pub async fn add_bip39_wallet(
     let secret_passphrase = SecretString::new(passphrase.into());
 
     mutate_core_async(async move |core| {
-        core.add_bip39_wallet(BackgroundBip39Params {
-            ftokens,
-            wallet_settings,
-            mnemonic_check,
-            chain_hash,
-            password: &password,
-            mnemonic_str: &secret_mnemonic_str,
-            accounts: &accounts,
-            passphrase: &secret_passphrase,
-            wallet_name,
-            biometric_type: biometric_type.into(),
-        })
-        .await
-        .map_err(ServiceError::BackgroundError)?;
+        if derivation_type != 0 {
+            core.add_monero_seed_wallet(zilpay::background::BackgroundMoneroSeedParams {
+                ftokens,
+                wallet_settings,
+                chain_hash,
+                password: &password,
+                phrase: &secret_mnemonic_str,
+                derivation_type,
+                accounts: &accounts,
+                wallet_name,
+                biometric_type: biometric_type.into(),
+                restore_height,
+                is_restore,
+            })
+            .await
+            .map_err(ServiceError::BackgroundError)?;
+        } else {
+            core.add_bip39_wallet(BackgroundBip39Params {
+                ftokens,
+                wallet_settings,
+                mnemonic_check,
+                chain_hash,
+                password: &password,
+                mnemonic_str: &secret_mnemonic_str,
+                accounts: &accounts,
+                passphrase: &secret_passphrase,
+                wallet_name,
+                biometric_type: biometric_type.into(),
+            })
+            .await
+            .map_err(ServiceError::BackgroundError)?;
+
+            let is_monero_primary = core
+                .get_provider(chain_hash)
+                .map(|p| p.config.slip_44 == zilpay::crypto::slip44::MONERO)
+                .unwrap_or(false);
+            if is_monero_primary || restore_height.is_some() {
+                if let Some(wallet_idx) = core.wallets.len().checked_sub(1) {
+                    let _ = core
+                        .init_monero_wallet_restore_height(
+                            wallet_idx,
+                            chain_hash,
+                            restore_height,
+                            is_restore,
+                        )
+                        .await;
+                }
+            }
+        }
         let wallet = core.wallets.last().ok_or(ServiceError::FailToSaveWallet)?;
 
         Ok(zilpay::alloy::hex::encode(wallet.wallet_address))
+    })
+    .await
+    .map_err(Into::into)
+}
+
+pub async fn derive_monero_first_account(
+    mnemonic_str: String,
+    derivation_type: u8,
+    primary_chain: NetworkConfigInfo,
+) -> Result<Bip39DiscoveredAccountInfo, String> {
+    let secret_mnemonic = SecretString::new(mnemonic_str.into());
+    let primary_chain: ChainConfig = primary_chain.try_into().map_err(|e: zilpay::errors::network::NetworkErrors| e.to_string())?;
+
+    with_service(move |core| {
+        let account = core.derive_monero_first_account(
+            &secret_mnemonic,
+            derivation_type,
+            &primary_chain,
+        )?;
+        Ok(account.into())
     })
     .await
     .map_err(Into::into)
@@ -407,11 +470,11 @@ pub async fn reveal_bip39_phrase(
     let wallet = core
         .get_wallet_by_index(wallet_index)
         .map_err(ServiceError::BackgroundError)?;
-    let m = wallet
-        .reveal_mnemonic(&seed)
+    let phrase = wallet
+        .reveal_phrase_string(&seed)
         .map_err(|e| ServiceError::WalletError(wallet_index, e))?;
 
-    Ok(m.to_phrase().expose_secret().to_string())
+    Ok(phrase.expose_secret().to_string())
 }
 
 pub async fn zilliqa_swap_chain(wallet_index: usize, account_index: usize) -> Result<(), String> {

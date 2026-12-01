@@ -2364,5 +2364,21 @@
         "type": "int"
       }
     }
+  },
+  "moneroSeedTypePolyseed": "Polyseed (16)",
+  "@moneroSeedTypePolyseed": {
+    "description": "Label for the modern 16-word Monero Polyseed option in the seed selector"
+  },
+  "moneroSeedTypeLegacy": "Legacy (25)",
+  "@moneroSeedTypeLegacy": {
+    "description": "Label for the legacy 25-word Monero seed option in the seed selector"
+  },
+  "moneroSeedTypeBip39": "BIP39",
+  "@moneroSeedTypeBip39": {
+    "description": "Label for the BIP39 multi-chain seed option in the seed selector"
+  },
+  "moneroRestoreHeightHint": "Restore block height (optional)",
+  "@moneroRestoreHeightHint": {
+    "description": "Hint text for the optional Monero restore block height input when restoring a wallet"
   }
 }

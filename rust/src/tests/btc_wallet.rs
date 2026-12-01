@@ -94,6 +94,9 @@ mod btc_wallet_tests {
             wallet_name: "Bitcoin Wallet".to_string(),
             biometric_type: "none".to_string(),
             chain_hash: btc_chain_hash,
+            derivation_type: None,
+            restore_height: None,
+            is_restore: None,
         };
 
         let wallet_address = add_bip39_wallet(params, wallet_settings, vec![])

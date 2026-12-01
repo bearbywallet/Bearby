@@ -3640,6 +3640,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account {index}'**
   String ledgerAccountTitle(int index);
+
+  /// Label for the modern 16-word Monero Polyseed option in the seed selector
+  ///
+  /// In en, this message translates to:
+  /// **'Polyseed (16)'**
+  String get moneroSeedTypePolyseed;
+
+  /// Label for the legacy 25-word Monero seed option in the seed selector
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy (25)'**
+  String get moneroSeedTypeLegacy;
+
+  /// Label for the BIP39 multi-chain seed option in the seed selector
+  ///
+  /// In en, this message translates to:
+  /// **'BIP39'**
+  String get moneroSeedTypeBip39;
+
+  /// Hint text for the optional Monero restore block height input when restoring a wallet
+  ///
+  /// In en, this message translates to:
+  /// **'Restore block height (optional)'**
+  String get moneroRestoreHeightHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

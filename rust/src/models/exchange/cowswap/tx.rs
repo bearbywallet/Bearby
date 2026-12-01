@@ -812,6 +812,7 @@ pub async fn cowswap_finalize_swap(
         btc: None,
         tron: None,
         solana: None,
+        monero: None,
         cow_order: Some(CowOrderInfo {
             uid,
             orderbook_url: blob.orderbook_url,

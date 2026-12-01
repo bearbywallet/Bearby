@@ -35,6 +35,7 @@ class _VerifyBip39PageState extends State<SecretPhraseVerifyPage>
     with StatusBarMixin {
   List<String>? _bip39List;
   NetworkConfigInfo? _chain;
+  int _derivationType = 0;
   List<int> _indexes = [];
   final List<String> _verifyWords = List.filled(_maxNumbers, '');
 
@@ -55,6 +56,7 @@ class _VerifyBip39PageState extends State<SecretPhraseVerifyPage>
     final args = GoRouterState.of(context).extra as Map<String, dynamic>?;
     final bip39 = args?['bip39'] as List<String>?;
     final chain = args?['chain'] as NetworkConfigInfo?;
+    final derivationType = (args?['derivation_type'] as int?) ?? 0;
 
     if ((bip39 == null || bip39.isEmpty || chain == null) && _chain == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -64,6 +66,7 @@ class _VerifyBip39PageState extends State<SecretPhraseVerifyPage>
       setState(() {
         _bip39List = bip39;
         _chain = chain;
+        _derivationType = derivationType;
         _generateIndexes(useSetState: false);
       });
     }
@@ -178,6 +181,8 @@ class _VerifyBip39PageState extends State<SecretPhraseVerifyPage>
                                     context.pushReplacement(AppRoutes.passSetup, extra: {
                                       'bip39': _bip39List,
                                       'chain': _chain,
+                                      'derivation_type': _derivationType,
+                                      'is_restore': false,
                                     });
                                   },
                                   borderRadius: 30,

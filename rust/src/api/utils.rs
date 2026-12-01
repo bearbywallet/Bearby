@@ -85,6 +85,18 @@ pub fn bip39_checksum_valid(words: String) -> bool {
 }
 
 #[frb(sync)]
+pub fn polyseed_checksum_valid(words: String) -> bool {
+    let secret_words = SecretString::new(words.into());
+    zilpay::crypto::monero_seed_utils::validate_polyseed(&secret_words)
+}
+
+#[frb(sync)]
+pub fn monero_legacy_checksum_valid(words: String) -> bool {
+    let secret_words = SecretString::new(words.into());
+    zilpay::crypto::monero_seed_utils::validate_monero_legacy_seed(&secret_words)
+}
+
+#[frb(sync)]
 pub fn to_wei(value: String, decimals: u8) -> Result<(String, u8), String> {
     let big_value = zilpay::intl::wei::to_wei(value, decimals).map_err(|e| e.to_string())?;
 

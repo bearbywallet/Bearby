@@ -24,7 +24,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d122413f284cf2d62fb1b7db97e02edb8cda96d769b16e443a4f6195e35662b0"
 dependencies = [
  "crypto-common 0.1.7",
- "generic-array",
+ "generic-array 0.14.7",
 ]
 
 [[package]]
@@ -1421,7 +1421,13 @@ dependencies = [
  "errors",
  "hex",
  "history",
+ "monero-address",
+ "monero-interface",
+ "monero-oxide",
+ "monero-seed",
+ "monero-wallet",
  "network",
+ "polyseed",
  "pqbip39",
  "proto",
  "rand 0.10.1",
@@ -1439,6 +1445,7 @@ dependencies = [
  "token",
  "tokio",
  "wallet",
+ "zeroize",
 ]
 
 [[package]]
@@ -1650,6 +1657,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "blake2"
+version = "0.10.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "46502ad458c9a52b69d4d4d32775c788b7a1b85e8bc9d482d92250fc0e3f8efe"
+dependencies = [
+ "digest 0.10.7",
+]
+
+[[package]]
 name = "blake2b_simd"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1666,7 +1682,7 @@ version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
 dependencies = [
- "generic-array",
+ "generic-array 0.14.7",
 ]
 
 [[package]]
@@ -2014,6 +2030,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "ciphersuite"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ae44ce6224d75ced726e5597265b8f334b9bf4767b8b42e058f2304005d8475"
+dependencies = [
+ "dalek-ff-group 0.4.6",
+ "digest 0.10.7",
+ "elliptic-curve",
+ "ff",
+ "flexible-transcript",
+ "group",
+ "k256",
+ "minimal-ed448",
+ "p256",
+ "rand_core 0.6.4",
+ "sha2 0.10.9",
+ "sha3 0.10.9",
+ "std-shims",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
 name = "cmake"
 version = "0.1.58"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2265,14 +2304,22 @@ version = "0.1.0"
 dependencies = [
  "bitcoin",
  "config",
+ "curve25519-dalek",
  "errors",
  "hex",
  "k256",
+ "monero-address",
+ "monero-oxide",
+ "monero-seed",
+ "polyseed",
  "pqbip39",
  "rand 0.10.1",
  "rand_chacha 0.10.0",
+ "rand_core 0.6.4",
+ "secrecy",
  "serde",
  "sha2 0.11.0",
+ "zeroize",
 ]
 
 [[package]]
@@ -2281,7 +2328,7 @@ version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0dc92fb57ca44df6db8059111ab3af99a63d5d0f8375d9972e319a379c6bab76"
 dependencies = [
- "generic-array",
+ "generic-array 0.14.7",
  "rand_core 0.6.4",
  "subtle",
  "zeroize",
@@ -2293,7 +2340,7 @@ version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
 dependencies = [
- "generic-array",
+ "generic-array 0.14.7",
  "rand_core 0.6.4",
  "typenum",
 ]
@@ -2335,7 +2382,9 @@ dependencies = [
  "cpufeatures 0.2.17",
  "curve25519-dalek-derive",
  "digest 0.10.7",
+ "ff",
  "fiat-crypto",
+ "group",
  "rand_core 0.6.4",
  "rustc_version 0.4.1",
  "serde",
@@ -2352,6 +2401,43 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.117",
+]
+
+[[package]]
+name = "dalek-ff-group"
+version = "0.4.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "231684731518402967286b76bedadedfd6b0867f814e2cd41d4a82bedea2902a"
+dependencies = [
+ "crypto-bigint",
+ "curve25519-dalek",
+ "digest 0.10.7",
+ "ff",
+ "group",
+ "rand_core 0.6.4",
+ "rustversion",
+ "sha2 0.10.9",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
+name = "dalek-ff-group"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "26103554e8f7857b6015a4a9ef551c6ce0669f6caa040785d4394bf52041ccaf"
+dependencies = [
+ "ciphersuite",
+ "crypto-bigint",
+ "curve25519-dalek",
+ "digest 0.10.7",
+ "ff",
+ "group",
+ "rand_core 0.6.4",
+ "rustversion",
+ "sha2 0.10.9",
+ "subtle",
+ "zeroize",
 ]
 
 [[package]]
@@ -2578,7 +2664,7 @@ version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d3dd60d1080a57a05ab032377049e0591415d2b31afd7028356dbf3cc6dcb066"
 dependencies = [
- "generic-array",
+ "generic-array 0.14.7",
 ]
 
 [[package]]
@@ -2658,6 +2744,22 @@ name = "dyn-clone"
 version = "1.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
+
+[[package]]
+name = "ec-divisors"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "crypto-bigint",
+ "dalek-ff-group 0.5.0",
+ "ff",
+ "group",
+ "rand_core 0.6.4",
+ "subtle",
+ "tap",
+ "zeroize",
+ "zeroize_derive",
+]
 
 [[package]]
 name = "ecdsa"
@@ -2746,7 +2848,7 @@ dependencies = [
  "crypto-bigint",
  "digest 0.10.7",
  "ff",
- "generic-array",
+ "generic-array 0.14.7",
  "group",
  "pem-rfc7468",
  "pkcs8",
@@ -2754,6 +2856,7 @@ dependencies = [
  "sec1",
  "serdect",
  "subtle",
+ "tap",
  "zeroize",
 ]
 
@@ -2923,6 +3026,7 @@ version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c0b50bfb653653f9ca9095b427bed08ab8d75a137839d9ad64eb11810d5b6393"
 dependencies = [
+ "bitvec",
  "rand_core 0.6.4",
  "subtle",
 ]
@@ -2983,6 +3087,20 @@ checksum = "843fba2746e448b37e26a819579957415c8cef339bf08564fe8b7ddbd959573c"
 dependencies = [
  "crc32fast",
  "miniz_oxide",
+]
+
+[[package]]
+name = "flexible-transcript"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "329fdf3a39d36921c94b665764caa152fdf08f0ed631085ba4ee7e51899d93b4"
+dependencies = [
+ "blake2",
+ "digest 0.10.7",
+ "merlin",
+ "std-shims",
+ "subtle",
+ "zeroize",
 ]
 
 [[package]]
@@ -3098,6 +3216,26 @@ name = "fs_extra"
 version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
+
+[[package]]
+name = "full-chain-membership-proofs"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "blake2",
+ "ciphersuite",
+ "ec-divisors",
+ "generalized-bulletproofs",
+ "generalized-bulletproofs-circuit-abstraction",
+ "generalized-bulletproofs-ec-gadgets",
+ "generic-array 1.4.2",
+ "multiexp",
+ "rand_core 0.6.4",
+ "std-shims",
+ "subtle",
+ "zeroize",
+ "zeroize_derive",
+]
 
 [[package]]
 name = "funty"
@@ -3237,6 +3375,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "generalized-bulletproofs"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "blake2",
+ "ciphersuite",
+ "ff",
+ "flexible-transcript",
+ "multiexp",
+ "rand_core 0.6.4",
+ "std-shims",
+ "subtle",
+ "zeroize",
+ "zeroize_derive",
+]
+
+[[package]]
+name = "generalized-bulletproofs-circuit-abstraction"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "ciphersuite",
+ "generalized-bulletproofs",
+ "std-shims",
+ "zeroize",
+]
+
+[[package]]
+name = "generalized-bulletproofs-ec-gadgets"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "ciphersuite",
+ "generalized-bulletproofs-circuit-abstraction",
+ "generic-array 1.4.2",
+ "std-shims",
+]
+
+[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3245,6 +3422,16 @@ dependencies = [
  "typenum",
  "version_check",
  "zeroize",
+]
+
+[[package]]
+name = "generic-array"
+version = "1.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fb130435a959a8d525e6bca66ff6c40981a300ee96d70e3ef56f046556d614a3"
+dependencies = [
+ "rustversion",
+ "typenum",
 ]
 
 [[package]]
@@ -3394,6 +3581,15 @@ dependencies = [
 
 [[package]]
 name = "hashbrown"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
+dependencies = [
+ "foldhash 0.2.0",
+]
+
+[[package]]
+name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
@@ -3408,6 +3604,25 @@ name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+
+[[package]]
+name = "helioselene"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "blake2",
+ "ciphersuite",
+ "crypto-bigint",
+ "dalek-ff-group 0.5.0",
+ "ec-divisors",
+ "ff",
+ "group",
+ "rand_core 0.6.4",
+ "std-shims",
+ "subtle",
+ "tap",
+ "zeroize",
+]
 
 [[package]]
 name = "hermit-abi"
@@ -3432,6 +3647,12 @@ checksum = "fda06d18ac606267c40c04e41b9947729bf8b9efe74bd4e82b61a5f26a510b9f"
 dependencies = [
  "arrayvec",
 ]
+
+[[package]]
+name = "hex-literal"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e712f64ec3850b98572bffac52e2c6f282b29fe6c5fa6d42334b30be438d95c1"
 
 [[package]]
 name = "hex_lit"
@@ -3878,7 +4099,7 @@ version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01"
 dependencies = [
- "generic-array",
+ "generic-array 0.14.7",
 ]
 
 [[package]]
@@ -4395,6 +4616,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "minimal-ed448"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0209ec7c2b5573660a3c5d0f64c90f8ff286171b15ad2234e7a3fbf8f26180be"
+dependencies = [
+ "crypto-bigint",
+ "ff",
+ "generic-array 1.4.2",
+ "group",
+ "rand_core 0.6.4",
+ "rustversion",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4416,6 +4653,258 @@ dependencies = [
 ]
 
 [[package]]
+name = "monero-address"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "monero-base58",
+ "monero-ed25519",
+ "monero-io",
+ "monero-primitives",
+ "thiserror 2.0.18",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-base58"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "monero-primitives",
+ "std-shims",
+]
+
+[[package]]
+name = "monero-borromean"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "curve25519-dalek",
+ "monero-ed25519",
+ "monero-io",
+ "std-shims",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-bulletproofs"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "curve25519-dalek",
+ "monero-bulletproofs-generators",
+ "monero-ed25519",
+ "monero-io",
+ "monero-primitives",
+ "rand_core 0.6.4",
+ "std-shims",
+ "thiserror 2.0.18",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-bulletproofs-generators"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "curve25519-dalek",
+ "monero-ed25519",
+ "monero-io",
+ "monero-primitives",
+ "std-shims",
+]
+
+[[package]]
+name = "monero-clsag"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "curve25519-dalek",
+ "group",
+ "monero-ed25519",
+ "monero-io",
+ "rand_chacha 0.3.1",
+ "rand_core 0.6.4",
+ "std-shims",
+ "subtle",
+ "thiserror 2.0.18",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-daemon-rpc"
+version = "0.2.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "hex",
+ "monero-address",
+ "monero-epee",
+ "monero-interface",
+ "monero-oxide",
+ "serde",
+ "serde_json",
+ "std-shims",
+]
+
+[[package]]
+name = "monero-ed25519"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "blake2",
+ "crypto-bigint",
+ "curve25519-dalek",
+ "monero-io",
+ "monero-primitives",
+ "rand_core 0.6.4",
+ "sha3 0.10.9",
+ "std-shims",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-epee"
+version = "0.2.1"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+
+[[package]]
+name = "monero-fcmp-plus-plus"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "blake2",
+ "ciphersuite",
+ "dalek-ff-group 0.5.0",
+ "ec-divisors",
+ "full-chain-membership-proofs",
+ "generalized-bulletproofs",
+ "generalized-bulletproofs-ec-gadgets",
+ "generic-array 1.4.2",
+ "helioselene",
+ "monero-ed25519",
+ "monero-fcmp-plus-plus-generators",
+ "monero-io",
+ "monero-primitives",
+ "multiexp",
+ "rand_core 0.6.4",
+ "std-shims",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-fcmp-plus-plus-generators"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "ciphersuite",
+ "full-chain-membership-proofs",
+ "generalized-bulletproofs",
+ "group",
+ "helioselene",
+ "monero-ed25519",
+ "monero-primitives",
+ "std-shims",
+]
+
+[[package]]
+name = "monero-interface"
+version = "0.2.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "hex",
+ "monero-oxide",
+ "std-shims",
+ "thiserror 2.0.18",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-io"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "std-shims",
+]
+
+[[package]]
+name = "monero-mlsag"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "curve25519-dalek",
+ "monero-ed25519",
+ "monero-io",
+ "std-shims",
+ "thiserror 2.0.18",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-oxide"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "curve25519-dalek",
+ "hex-literal",
+ "monero-borromean",
+ "monero-bulletproofs",
+ "monero-clsag",
+ "monero-ed25519",
+ "monero-fcmp-plus-plus",
+ "monero-io",
+ "monero-mlsag",
+ "monero-primitives",
+ "std-shims",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-primitives"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "blake2",
+ "crypto-bigint",
+ "dalek-ff-group 0.5.0",
+ "sha3 0.10.9",
+ "tap",
+]
+
+[[package]]
+name = "monero-seed"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-wallet-util.git?branch=main#011f90d73f79bd96cc29f524e3a55d2cf9a5d7b1"
+dependencies = [
+ "curve25519-dalek",
+ "rand_core 0.6.4",
+ "std-shims",
+ "thiserror 1.0.69",
+ "zeroize",
+]
+
+[[package]]
+name = "monero-wallet"
+version = "0.2.0"
+source = "git+https://github.com/monero-oxide/monero-oxide.git?branch=fcmp%2B%2B#63e7e7d215355a60793f209fbfbdb02d058c745b"
+dependencies = [
+ "curve25519-dalek",
+ "hex",
+ "monero-address",
+ "monero-clsag",
+ "monero-interface",
+ "monero-oxide",
+ "rand 0.8.6",
+ "rand_chacha 0.3.1",
+ "rand_core 0.6.4",
+ "rand_distr",
+ "std-shims",
+ "subtle",
+ "thiserror 2.0.18",
+ "zeroize",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4423,6 +4912,20 @@ checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
 dependencies = [
  "num-traits",
  "pxfm",
+]
+
+[[package]]
+name = "multiexp"
+version = "0.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "04d18b701213424f6cc2800ee2ff6159c3bc9c79910a2bcd31e09895d06feada"
+dependencies = [
+ "ff",
+ "group",
+ "rand_core 0.6.4",
+ "subtle",
+ "tap",
+ "zeroize",
 ]
 
 [[package]]
@@ -4442,12 +4945,21 @@ dependencies = [
  "bs58",
  "config",
  "crypto",
+ "curve25519-dalek",
  "electrum-client",
  "errors",
+ "hex",
  "history",
+ "monero-address",
+ "monero-daemon-rpc",
+ "monero-epee",
+ "monero-interface",
+ "monero-oxide",
+ "monero-wallet",
  "prost 0.13.5",
  "proto",
  "rand 0.10.1",
+ "rand_core 0.6.4",
  "reqwest 0.12.28",
  "rmp-serde",
  "rpc",
@@ -4460,6 +4972,7 @@ dependencies = [
  "storage",
  "token",
  "tokio",
+ "zeroize",
 ]
 
 [[package]]
@@ -4869,6 +5382,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "password-hash"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "346f04948ba92c43e8469c1ee6736c7563d71012b17d40745260fe106aac2166"
+dependencies = [
+ "base64ct",
+ "rand_core 0.6.4",
+ "subtle",
+]
+
+[[package]]
 name = "paste"
 version = "1.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4893,6 +5417,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "83a0692ec44e4cf1ef28ca317f14f8f07da2d95ec3fa01f86e4467b725e60917"
 dependencies = [
  "digest 0.10.7",
+]
+
+[[package]]
+name = "pbkdf2"
+version = "0.12.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8ed6a7761f76e3b9f92dfb0a60a6a6477c61024b775147ff0973a02653abaf2"
+dependencies = [
+ "digest 0.10.7",
+ "hmac 0.12.1",
+ "password-hash",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -5008,6 +5544,20 @@ dependencies = [
  "fdeflate",
  "flate2",
  "miniz_oxide",
+]
+
+[[package]]
+name = "polyseed"
+version = "0.1.0"
+source = "git+https://github.com/monero-oxide/monero-wallet-util.git?branch=main#011f90d73f79bd96cc29f524e3a55d2cf9a5d7b1"
+dependencies = [
+ "pbkdf2 0.12.2",
+ "rand_core 0.6.4",
+ "sha2 0.10.9",
+ "std-shims",
+ "subtle",
+ "thiserror 1.0.69",
+ "zeroize",
 ]
 
 [[package]]
@@ -5291,17 +5841,22 @@ dependencies = [
  "bs58",
  "config",
  "crypto",
+ "curve25519-dalek",
  "ed25519-dalek",
  "electrum-client",
  "errors",
  "hex",
  "hmac 0.13.0",
  "k256",
+ "monero-address",
+ "monero-oxide",
+ "monero-wallet",
  "pqbip39",
  "prost 0.13.5",
  "prost-types 0.13.5",
  "rand 0.10.1",
  "rand_chacha 0.10.0",
+ "rand_core 0.6.4",
  "ripemd",
  "secp256k1 0.29.1",
  "secrecy",
@@ -5536,6 +6091,16 @@ name = "rand_core"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
+
+[[package]]
+name = "rand_distr"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "32cb0b9bc82b0a0876c2dd994a7e7a2683d3e7390ca40e6886785ef0c7e3ee31"
+dependencies = [
+ "num-traits",
+ "rand 0.8.6",
+]
 
 [[package]]
 name = "rand_xorshift"
@@ -5897,6 +6462,7 @@ dependencies = [
  "electrum-client",
  "errors",
  "hex",
+ "monero-address",
  "proto",
  "reqwest 0.12.28",
  "rmp-serde",
@@ -6202,7 +6768,7 @@ checksum = "d3e97a565f76233a6003f9f5c54be1d9c5bdfa3eccfb189469f11ec4901c47dc"
 dependencies = [
  "base16ct",
  "der",
- "generic-array",
+ "generic-array 0.14.7",
  "pkcs8",
  "serdect",
  "subtle",
@@ -7072,7 +7638,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc905b200a95f2ea9146e43f2a7181e3aeb55de6bc12afb36462d00a3c7310de"
 dependencies = [
  "hmac 0.12.1",
- "pbkdf2",
+ "pbkdf2 0.11.0",
  "sha2 0.10.9",
 ]
 
@@ -7293,6 +7859,12 @@ dependencies = [
  "wasm-bindgen",
  "zeroize",
 ]
+
+[[package]]
+name = "spin"
+version = "0.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "023a211cb3138dbc438680b32560ad89f699977624c9f8dbb95a47d5b4c07dd3"
 
 [[package]]
 name = "spki"
@@ -7572,6 +8144,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
+name = "std-shims"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "227c4f8561598188d0df96dbe749824576174bba278b5b6bb2eacff1066067d0"
+dependencies = [
+ "hashbrown 0.16.1",
+ "rustversion",
+ "spin",
+]
+
+[[package]]
 name = "storage"
 version = "0.1.0"
 dependencies = [
@@ -7842,6 +8425,7 @@ dependencies = [
  "bitcoin",
  "config",
  "errors",
+ "monero-address",
  "proto",
  "rmp-serde",
  "serde",
@@ -8367,14 +8951,23 @@ dependencies = [
  "cipher 0.1.0",
  "config",
  "crypto",
+ "curve25519-dalek",
  "errors",
  "hex",
  "history",
+ "monero-address",
+ "monero-daemon-rpc",
+ "monero-interface",
+ "monero-oxide",
+ "monero-seed",
+ "monero-wallet",
  "network",
+ "polyseed",
  "pqbip39",
  "proto",
  "rand 0.10.1",
  "rand_chacha 0.10.0",
+ "rand_core 0.6.4",
  "rmp-serde",
  "rpc",
  "secp256k1 0.29.1",
@@ -8385,6 +8978,7 @@ dependencies = [
  "storage",
  "token",
  "tokio",
+ "zeroize",
 ]
 
 [[package]]
@@ -9275,7 +9869,14 @@ dependencies = [
  "hex",
  "history",
  "intl",
+ "monero-address",
+ "monero-daemon-rpc",
+ "monero-interface",
+ "monero-oxide",
+ "monero-seed",
+ "monero-wallet",
  "network",
+ "polyseed",
  "proto",
  "qrcodes",
  "rand 0.10.1",
@@ -9322,7 +9923,14 @@ dependencies = [
  "hex",
  "history",
  "intl",
+ "monero-address",
+ "monero-daemon-rpc",
+ "monero-interface",
+ "monero-oxide",
+ "monero-seed",
+ "monero-wallet",
  "network",
+ "polyseed",
  "proto",
  "qrcodes",
  "rand 0.10.1",

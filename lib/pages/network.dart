@@ -284,10 +284,12 @@ class _NetworkPageState extends State<NetworkPage> with StatusBarMixin {
     final adaptivePadding = AdaptiveSize.getAdaptivePadding(context, 16);
     final isLedgerWallet =
         wallet?.walletType.contains(WalletType.ledger.name) ?? false;
+    final isSingleChainSeed = (wallet?.derivationType ?? 0) != 0;
     final filtered = _getFilteredNetworks(allNetworks)
         .where((network) => isTestnet || !(network.configInfo.testnet ?? false))
         .where((network) =>
-            !isLedgerWallet || network.configInfo.slip44 == wallet?.slip44)
+            (!isLedgerWallet && !isSingleChainSeed) ||
+            network.configInfo.slip44 == wallet?.slip44)
         .toList();
     final filteredNetworks = _getSortedNetworks(filtered, chain, wallet);
     final l10n = AppLocalizations.of(context)!;

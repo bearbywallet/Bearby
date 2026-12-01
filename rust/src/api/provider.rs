@@ -190,4 +190,50 @@ mod provider_tests {
 
         assert_eq!(providers.len(), 13);
     }
+
+    #[test]
+    fn test_testnet_chains_parse_including_monero_and_seeds() {
+        use crate::api::methods::{
+            gen_monero_legacy_words, gen_polyseed_words, get_monero_legacy_wordlist,
+        };
+        use crate::api::utils::{monero_legacy_checksum_valid, polyseed_checksum_valid};
+        use zilpay::monero_address::Network as MoneroNetwork;
+        use zilpay::rpc::network_config::ChainConfig;
+
+        let path = Path::new("../assets/chains/testnet-chains.json");
+        let content = fs::read_to_string(path).unwrap();
+        let providers = get_chains_providers_from_json(content).unwrap();
+
+        let xmr = providers
+            .iter()
+            .find(|p| p.name == "Monero Stagenet")
+            .expect("Monero Stagenet must exist in testnet-chains.json");
+        assert_eq!(xmr.slip_44, 128);
+        assert_eq!(xmr.chain, "XMR");
+        assert_eq!(xmr.testnet, Some(true));
+        assert_eq!(xmr.chain_ids, vec![2, 0]);
+        assert_eq!(xmr.ftokens.len(), 1);
+        assert_eq!(xmr.ftokens[0].symbol, "sXMR");
+        assert_eq!(xmr.ftokens[0].decimals, 12);
+        assert_eq!(xmr.ftokens[0].addr_type, 5);
+
+        let chain_cfg: ChainConfig = xmr.clone().try_into().unwrap();
+        assert_eq!(chain_cfg.monero_network(), Some(MoneroNetwork::Stagenet));
+
+        let poly = gen_polyseed_words().unwrap();
+        let mut poly_words: Vec<&str> = poly.split_whitespace().collect();
+        assert_eq!(poly_words.len(), 16);
+        assert!(polyseed_checksum_valid(poly.clone()));
+        poly_words[0] = if poly_words[0] == "abandon" {
+            "ability"
+        } else {
+            "abandon"
+        };
+        assert!(!polyseed_checksum_valid(poly_words.join(" ")));
+
+        let legacy = gen_monero_legacy_words().unwrap();
+        assert_eq!(legacy.split_whitespace().count(), 25);
+        assert!(monero_legacy_checksum_valid(legacy));
+        assert_eq!(get_monero_legacy_wordlist().len(), 1626);
+    }
 }

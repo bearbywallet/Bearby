@@ -35,16 +35,18 @@ class WordCountSelector extends StatelessWidget {
             children: [
               AnimatedAlign(
                 alignment: Alignment(
-                  -1 +
-                      2 *
-                          (wordCounts.indexOf(selectedCount) /
-                              (wordCounts.length - 1)),
+                  wordCounts.length <= 1
+                      ? 0.0
+                      : -1 +
+                          2 *
+                              (wordCounts.indexOf(selectedCount) /
+                                  (wordCounts.length - 1)),
                   0,
                 ),
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOut,
                 child: FractionallySizedBox(
-                  widthFactor: 1 / wordCounts.length,
+                  widthFactor: wordCounts.isEmpty ? 1.0 : 1 / wordCounts.length,
                   child: Container(
                     margin: const EdgeInsets.all(4),
                     decoration: BoxDecoration(

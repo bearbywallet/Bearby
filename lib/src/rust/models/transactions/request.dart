@@ -8,6 +8,7 @@ import 'access_list.dart';
 import 'base_token.dart';
 import 'btc.dart';
 import 'evm.dart';
+import 'monero.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'scilla.dart';
 import 'transaction_metadata.dart';
@@ -44,6 +45,7 @@ class TransactionRequestInfo {
   final (TransactionBitcoin, BitcoinMetadataInfo)? btc;
   final TransactionRequestTron? tron;
   final Uint8List? solana;
+  final TransactionMoneroInfo? monero;
   final CowOrderInfo? cowOrder;
 
   const TransactionRequestInfo({
@@ -53,6 +55,7 @@ class TransactionRequestInfo {
     this.btc,
     this.tron,
     this.solana,
+    this.monero,
     this.cowOrder,
   });
 
@@ -64,6 +67,7 @@ class TransactionRequestInfo {
       btc.hashCode ^
       tron.hashCode ^
       solana.hashCode ^
+      monero.hashCode ^
       cowOrder.hashCode;
 
   @override
@@ -77,5 +81,6 @@ class TransactionRequestInfo {
           btc == other.btc &&
           tron == other.tron &&
           solana == other.solana &&
+          monero == other.monero &&
           cowOrder == other.cowOrder;
 }

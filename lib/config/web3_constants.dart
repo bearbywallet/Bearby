@@ -11,6 +11,7 @@ const int kZilliqaSlip44 = 313;
 const int kEthereumSlip44 = 60;
 const int kTronSlip44 = 195;
 const int kSolanaSlip44 = 501;
+const int kMoneroSlip44 = 128;
 final BigInt kZilliqaChainId = BigInt.one;
 
 // Address types
@@ -18,6 +19,7 @@ const int kScillaAddressType = 0;
 const int kEvmAddressType = 1;
 const int kSolanaAddressType = 3;
 const int kTronAddressType = 4;
+const int kMoneroAddressType = 5;
 
 // JSON-RPC
 const String kJsonRpcVersion = '2.0';

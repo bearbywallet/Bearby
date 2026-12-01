@@ -56,6 +56,25 @@ pub fn pubkey_from_provider(
             prefixed.extend_from_slice(&bytes);
             PubKey::try_from(prefixed.as_slice())?
         }
+        slip44::MONERO => {
+            let trimmed = pub_key.trim().strip_prefix("0x").unwrap_or(pub_key.trim());
+            let bytes =
+                zilpay::alloy::hex::decode(trimmed).map_err(|_| ServiceError::DecodePublicKey)?;
+            if bytes.len() != 64 {
+                return Err(ServiceError::InvalidPublicKeyLength);
+            }
+            let pub_spend: [u8; 32] = bytes[0..32]
+                .try_into()
+                .map_err(|_| ServiceError::InvalidPublicKeyLength)?;
+            let pub_view: [u8; 32] = bytes[32..64]
+                .try_into()
+                .map_err(|_| ServiceError::InvalidPublicKeyLength)?;
+            let net = chain_config
+                .monero_network()
+                .unwrap_or(zilpay::monero_address::Network::Stagenet);
+            let net_byte = zilpay::crypto::monero_seed_utils::monero_network_to_byte(net);
+            PubKey::Ed25519Monero((pub_spend, pub_view, net_byte))
+        }
         _ => {
             let pub_key_vec = PubKey::from_uncompressed_hex(pub_key)?;
             let pub_key_bytes: [u8; PUB_KEY_SIZE] = pub_key_vec
@@ -124,6 +143,30 @@ pub fn secretkey_from_provider(
             let sk = trimmed.strip_prefix("0x").unwrap_or(trimmed);
             let secret_key_bytes = decode_secret_key(sk)?;
             SecretKey::Secp256k1Tron(secret_key_bytes)
+        }
+        slip44::MONERO => {
+            let sk = trimmed.strip_prefix("0x").unwrap_or(trimmed);
+            let raw = zilpay::alloy::hex::decode(sk).map_err(|_| ServiceError::DecodeSecretKey)?;
+            let net = chain_config
+                .monero_network()
+                .unwrap_or(zilpay::monero_address::Network::Stagenet);
+            let net_byte = zilpay::crypto::monero_seed_utils::monero_network_to_byte(net);
+            if raw.len() == 32 {
+                let mut spend = [0u8; 32];
+                spend.copy_from_slice(&raw);
+                let (priv_s, priv_v, _, _) =
+                    zilpay::crypto::monero_seed_utils::keys_from_spend_bytes(spend)
+                        .map_err(|_| ServiceError::DecodeSecretKey)?;
+                SecretKey::Ed25519Monero((*priv_s, *priv_v, net_byte))
+            } else if raw.len() == 64 {
+                let mut priv_s = [0u8; 32];
+                let mut priv_v = [0u8; 32];
+                priv_s.copy_from_slice(&raw[0..32]);
+                priv_v.copy_from_slice(&raw[32..64]);
+                SecretKey::Ed25519Monero((priv_s, priv_v, net_byte))
+            } else {
+                return Err(ServiceError::InvalidSecretKeyLength);
+            }
         }
         _ => {
             return Err(ServiceError::AccountTypeNotValid);

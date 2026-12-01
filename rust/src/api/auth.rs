@@ -1,7 +1,13 @@
 use crate::utils::{errors::ServiceError, helpers::handle};
+use flutter_rust_bridge::frb;
 pub use zilpay::background::bg_wallet::WalletManagement;
 use zilpay::secrecy::SecretString;
 use zilpay::session;
+
+#[frb(sync)]
+pub fn lock_wallets() {
+    zilpay::wallet::monero_wallet::clear_unlocked_xmr_sessions();
+}
 
 pub async fn try_unlock_with_session(wallet_index: usize) -> Result<bool, String> {
     let core = handle()?;

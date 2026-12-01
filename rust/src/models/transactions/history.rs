@@ -1,4 +1,5 @@
 use super::btc::{BitcoinMetadataInfo, TransactionBitcoin};
+use super::monero::MoneroHistoryInfo;
 use super::solana::TransactionSolana;
 pub use super::transaction_metadata::TransactionMetadataInfo;
 use super::tron::TransactionTron;
@@ -31,6 +32,7 @@ pub struct HistoricalTransactionInfo {
     pub btc: Option<TransactionBitcoin>,
     pub tron: Option<TransactionTron>,
     pub solana: Option<TransactionSolana>,
+    pub monero: Option<MoneroHistoryInfo>,
     pub signed_message: Option<String>,
     pub timestamp: u64,
 }
@@ -63,6 +65,7 @@ impl From<HistoricalTransaction> for HistoricalTransactionInfo {
             }),
             tron: value.tron.map(Into::into),
             solana: value.solana.map(Into::into),
+            monero: value.monero.map(Into::into),
             evm: value.evm,
             scilla: value.scilla,
             signed_message,

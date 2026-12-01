@@ -90,6 +90,11 @@ class _TokenCardState extends State<TokenCard>
       case 'TRX':
         base = const Color(0xFFFF2E4C);
         break;
+      case 'XMR':
+      case 'SXMR':
+      case 'TXMR':
+        base = const Color(0xFFFF6600);
+        break;
       case 'XAUT':
         base = const Color(0xFFD4AF37);
         break;
@@ -450,9 +455,7 @@ class _TokenCardState extends State<TokenCard>
                 Text(
                   unitPrice != null
                       ? '1 ${widget.ftoken.symbol} ≈ $unitPrice'
-                      : (widget.ftoken.native
-                          ? '${widget.ftoken.symbol} • Native'
-                          : widget.ftoken.symbol),
+                      : widget.ftoken.symbol,
                   style: theme.caption.copyWith(
                     color: theme.textSecondary.withValues(alpha: 0.78),
                   ),

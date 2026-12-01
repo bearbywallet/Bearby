@@ -16,6 +16,7 @@ import '../../models/transactions/access_list.dart';
 import '../../models/transactions/base_token.dart';
 import '../../models/transactions/btc.dart';
 import '../../models/transactions/evm.dart';
+import '../../models/transactions/monero.dart';
 import '../../models/transactions/request.dart';
 import '../../models/transactions/scilla.dart';
 import '../../models/transactions/transaction_metadata.dart';

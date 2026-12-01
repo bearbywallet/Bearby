@@ -539,5 +539,46 @@
         "standard": "EIP1"
       }
     ]
+  },
+  {
+    "name": "Monero Stagenet",
+    "chain": "XMR",
+    "logo": "assets/icons/monero.svg",
+    "rpc": [
+      "https://xmr.nodely.dev:38089",
+      "http://stagenet.xmr-tw.org:38081",
+      "http://node.monerodevs.org:38089",
+      "http://node2.monerodevs.org:38089",
+      "http://node3.monerodevs.org:38089"
+    ],
+    "features": [],
+    "ftokens": [
+      {
+        "native": true,
+        "logo": "assets/icons/monero.svg",
+        "addr": "55BScWfUCysJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmJ7suhUXwdrDJ8QgRfFWTzmJ8QgRfFWTzmJ8QgRfFWTzmCbtqiEG",
+        "name": "Monero",
+        "symbol": "sXMR",
+        "decimals": 12
+      }
+    ],
+    "chainIds": [2, 0],
+    "diffBlockTime": 120,
+    "infoURL": "https://www.getmonero.org",
+    "testnet": true,
+    "shortName": "monero",
+    "slip44": 128,
+    "explorers": [
+      {
+        "name": "Nodely Stagenet Explorer",
+        "url": "https://explore.sxmr.nodely.dev",
+        "standard": "EIP3091"
+      },
+      {
+        "name": "XMRChain Stagenet",
+        "url": "https://stagenet.xmrchain.net",
+        "standard": "EIP3091"
+      }
+    ]
   }
 ]
