@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.bearby.wallet</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Bearby</name>
+  <summary>Quantum-resistant multi-chain crypto wallet</summary>
+  <developer id="io.zilpay">
+    <name>ZilPay</name>
+  </developer>
+  <description>
+    <p>
+      Bearby is a free and open-source, non-custodial multi-chain wallet.
+      It supports Zilliqa, EVM networks, Bitcoin, Tron, Solana, and Monero.
+    </p>
+    <p>
+      The wallet includes a built-in dApp browser with Web3 injection, QR code
+      scanning, hardware wallet support, and post-quantum cryptography.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.bearby.wallet.desktop</launchable>
+  <url type="homepage">https://zilpay.io</url>
+  <url type="bugtracker">https://github.com/zilpay/zilpay-mobile/issues</url>
+  <url type="vcs-browser">https://github.com/zilpay/zilpay-mobile</url>
+  <categories>
+    <category>Finance</category>
+    <category>Network</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="3.8.34" date="2026-12-02"/>
+  </releases>
+</component>

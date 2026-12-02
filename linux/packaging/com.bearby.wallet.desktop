@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Bearby
+GenericName=Crypto Wallet
+Comment=Quantum-resistant multi-chain non-custodial wallet
+Exec=bearby %U
+Icon=com.bearby.wallet
+Terminal=false
+Categories=Finance;Network;
+Keywords=crypto;wallet;zilliqa;ethereum;bitcoin;monero;evm;
+StartupWMClass=com.bearby.wallet
+MimeType=x-scheme-handler/zilpay;x-scheme-handler/bitcoin;x-scheme-handler/ethereum;x-scheme-handler/zilliqa;x-scheme-handler/zil;x-scheme-handler/base;x-scheme-handler/bnbchain;x-scheme-handler/bnb;x-scheme-handler/avalanche;x-scheme-handler/avax;x-scheme-handler/tg;x-scheme-handler/twitter;

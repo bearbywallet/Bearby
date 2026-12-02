@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# AppRun entry point for the Bearby AppImage.
+#
+# linuxdeploy normally generates this file, but we use a custom one so the
+# bundled Flutter/Dart libraries can be found reliably:
+#   - Flutter's engine loads libapp.so from <exe dir>/lib (usr/bin/lib).
+#   - flutter_rust_bridge dlopen()s librust_lib_zilpay.so by name, so it must
+#     be on the dynamic loader search path as well.
+set -e
+
+APPDIR="$(dirname "$(readlink -f "$0")")"
+export APPDIR
+
+# GTK/GLib resources deployed by linuxdeploy-plugin-gtk (schemas, pixbuf
+# loaders, input modules, GIO modules, typelibs, ...).
+if [ -f "$APPDIR/apprun-hooks/linuxdeploy-plugin-gtk.sh" ]; then
+    # shellcheck disable=SC1091
+    source "$APPDIR/apprun-hooks/linuxdeploy-plugin-gtk.sh"
+fi
+
+# The GTK plugin forces X11 because Flutter/WebKit can crash on Wayland.
+# Allow an explicit opt-in for users who want to try the native backend.
+if [ -n "${BEARBY_GDK_BACKEND:-}" ]; then
+    export GDK_BACKEND="$BEARBY_GDK_BACKEND"
+fi
+
+export LD_LIBRARY_PATH="$APPDIR/usr/lib:$APPDIR/usr/bin/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+exec "$APPDIR/usr/bin/bearby" "$@"
