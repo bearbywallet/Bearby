@@ -148,8 +148,9 @@ pub async fn put_cow_app_data(
     app_data_hash: &str,
     full_app_data: &str,
 ) -> Result<(), String> {
-    static REGISTERED: std::sync::OnceLock<std::sync::Mutex< std::collections::HashSet<(String, String)> >> =
-        std::sync::OnceLock::new();
+    static REGISTERED: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashSet<(String, String)>>,
+    > = std::sync::OnceLock::new();
     let key = (orderbook_url.to_string(), app_data_hash.to_string());
     if let Ok(guard) = REGISTERED
         .get_or_init(|| std::sync::Mutex::new(std::collections::HashSet::new()))
@@ -830,8 +831,9 @@ mod tests {
 
     #[test]
     fn ethflow_create_order_selector_and_encoding() {
-        let expected_selector =
-            &keccak256("createOrder((address,address,uint256,uint256,bytes32,uint256,uint32,bool,int64))")[..4];
+        let expected_selector = &keccak256(
+            "createOrder((address,address,uint256,uint256,bytes32,uint256,uint32,bool,int64))",
+        )[..4];
         assert_eq!(
             ICoWSwapEthFlow::createOrderCall::SELECTOR.as_slice(),
             expected_selector

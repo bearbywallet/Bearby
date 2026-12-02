@@ -8,7 +8,9 @@ use zilpay::network::tron::TronOperations;
 use zilpay::proto::address::Address;
 
 use super::math::amount_in_after_fee;
-use super::{decode_quote_lens_return, encode_quote_lens_call, QuoteLensQuote, RouteKind, SunConfig};
+use super::{
+    decode_quote_lens_return, encode_quote_lens_call, QuoteLensQuote, RouteKind, SunConfig,
+};
 use crate::utils::errors::ServiceError;
 use crate::utils::helpers::with_service;
 
@@ -59,7 +61,8 @@ pub(super) async fn quote_route(
     let data = encode_quote_lens_call(token_in_addr, token_out_addr, net_amount_in);
 
     let provider = with_service(|core| {
-        core.get_provider(chain_hash).map_err(ServiceError::BackgroundError)
+        core.get_provider(chain_hash)
+            .map_err(ServiceError::BackgroundError)
     })
     .await
     .map_err(|e: ServiceError| e.to_string())?;
@@ -77,16 +80,16 @@ pub(super) async fn quote_route(
         .tron_constant_call(owner_tron, &cfg.addrs.quote_lens, data)
         .await
         .map_err(|e| e.to_string())?;
-    let quote = decode_quote_lens_return(&raw)
-        .ok_or_else(|| "no liquidity for pair".to_string())?;
+    let quote =
+        decode_quote_lens_return(&raw).ok_or_else(|| "no liquidity for pair".to_string())?;
 
     route_from_quote(quote, token_in, token_out).ok_or_else(|| "no liquidity for pair".to_string())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::abi::quoteBestRouteCall;
+    use super::*;
     use zilpay::alloy::sol_types::SolCall;
 
     fn addr(byte: u8) -> AlloyAddress {
@@ -95,12 +98,8 @@ mod tests {
 
     #[test]
     fn quote_lens_calldata_targets_lens_selector() {
-        let data =
-            encode_quote_lens_call(addr(0x11), addr(0x22), U256::from(100u64));
-        assert_eq!(
-            data.get(..4),
-            Some(quoteBestRouteCall::SELECTOR.as_slice())
-        );
+        let data = encode_quote_lens_call(addr(0x11), addr(0x22), U256::from(100u64));
+        assert_eq!(data.get(..4), Some(quoteBestRouteCall::SELECTOR.as_slice()));
     }
 
     #[test]

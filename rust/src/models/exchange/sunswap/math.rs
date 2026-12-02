@@ -115,8 +115,13 @@ mod tests {
         assert!(!native_out);
         assert!(!wrap);
 
-        let (token_in, token_out, native_out, wrap) =
-            resolve_pair(3_448_148_188, wtrx, &wtrx.to_string(), NATIVE_SENTINEL, false)?;
+        let (token_in, token_out, native_out, wrap) = resolve_pair(
+            3_448_148_188,
+            wtrx,
+            &wtrx.to_string(),
+            NATIVE_SENTINEL,
+            false,
+        )?;
         assert_eq!(token_in, wtrx.to_string());
         assert_eq!(token_out, wtrx.to_string());
         assert!(native_out);

@@ -157,9 +157,7 @@ impl SunSwapMeta {
             ),
             _ => return Err("SunSwap not deployed on this chain".to_string()),
         };
-        let parse = |input: &str| {
-            Address::from_tron_address(input).map_err(|e| e.to_string())
-        };
+        let parse = |input: &str| Address::from_tron_address(input).map_err(|e| e.to_string());
         let addrs = SunAddrs {
             chain_id: self.common.chain_id,
             fee_router: parse(fee_router_str)?,
@@ -182,9 +180,7 @@ pub(super) enum RouteKind {
     /// Multi-hop V3 route. `path` is the `0x`-prefixed hex of the packed Uniswap
     /// path bytes (`addr ‖ fee ‖ addr ‖ ... ‖ addr`), round-tripped verbatim into
     /// `swapExactInput` at finalize time.
-    V3Path {
-        path: String,
-    },
+    V3Path { path: String },
     /// TRX↔WTRX wrap/unwrap. The WTRX address comes from `SunConfig.addrs.wtrx`
     /// at finalize time, so this variant carries no payload.
     Wrap,

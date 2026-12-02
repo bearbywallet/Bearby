@@ -236,7 +236,10 @@ mod tests {
     #[test]
     fn supported_cow_chains_and_excluded_chains() {
         for cid in [1u64, 56, 100, 137, 8453, 42161, 43114, 11_155_111] {
-            assert!(is_supported_chain(cid), "expected chain {cid} to be supported");
+            assert!(
+                is_supported_chain(cid),
+                "expected chain {cid} to be supported"
+            );
             let meta = CowMeta::for_chain(
                 100 + cid,
                 cid,
@@ -254,13 +257,9 @@ mod tests {
         // Optimism (10) and Zilliqa EVM (32769) are not supported by CoW Orderbook API.
         assert!(!is_supported_chain(10));
         assert!(!is_supported_chain(32769));
-        assert!(CowMeta::for_chain(
-            1,
-            10,
-            60,
-            "0x0000000000000000000000000000000000000001"
-        )
-        .is_none());
+        assert!(
+            CowMeta::for_chain(1, 10, 60, "0x0000000000000000000000000000000000000001").is_none()
+        );
     }
 
     #[test]

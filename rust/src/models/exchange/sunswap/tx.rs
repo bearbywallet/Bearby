@@ -165,7 +165,8 @@ async fn build_trigger_request(
     data: Vec<u8>,
 ) -> Result<TransactionRequest, String> {
     let provider = with_service(|core| {
-        core.get_provider(chain_hash).map_err(ServiceError::BackgroundError)
+        core.get_provider(chain_hash)
+            .map_err(ServiceError::BackgroundError)
     })
     .await
     .map_err(|e: ServiceError| e.to_string())?;
@@ -280,7 +281,10 @@ async fn build_wrap_tx(
 ) -> Result<TransactionRequest, String> {
     let amount_in = U256::from_str(amount).map_err(|e| e.to_string())?;
     let (data, call_value) = if is_native_in {
-        (IWTRX::depositCall {}.abi_encode(), parse_tron_call_value(amount_in)?)
+        (
+            IWTRX::depositCall {}.abi_encode(),
+            parse_tron_call_value(amount_in)?,
+        )
     } else {
         (IWTRX::withdrawCall { amount: amount_in }.abi_encode(), 0)
     };
@@ -344,7 +348,8 @@ pub(super) async fn build_approval_if_needed(
     .abi_encode();
 
     let provider = with_service(|core| {
-        core.get_provider(chain_hash).map_err(ServiceError::BackgroundError)
+        core.get_provider(chain_hash)
+            .map_err(ServiceError::BackgroundError)
     })
     .await
     .map_err(|e: ServiceError| e.to_string())?;
@@ -378,8 +383,15 @@ pub(super) async fn build_approval_if_needed(
     .abi_encode();
 
     let req = build_trigger_request(chain_hash, owner_tron, &token_tron, 0, data).await?;
-    lift_with_metadata(req, chain_hash, Some(approve_title), None, Some(provider_icon), None)
-        .map(Some)
+    lift_with_metadata(
+        req,
+        chain_hash,
+        Some(approve_title),
+        None,
+        Some(provider_icon),
+        None,
+    )
+    .map(Some)
 }
 
 #[cfg(test)]

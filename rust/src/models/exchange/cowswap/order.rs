@@ -165,16 +165,14 @@ pub fn compute_cow_amounts(
     let order_sell_amount = sell_amount.saturating_add(fee_amount);
 
     let bps_denom = U256::from(10_000u64);
-    let partner_fee_amount =
-        buy_amount.saturating_mul(U256::from(partner_fee_bps)) / bps_denom;
+    let partner_fee_amount = buy_amount.saturating_mul(U256::from(partner_fee_bps)) / bps_denom;
 
     let expected_buy_amount = buy_amount.saturating_sub(partner_fee_amount);
     if expected_buy_amount.is_zero() {
         return Err("quote output is too small to cover fees".to_string());
     }
 
-    let slippage_cut =
-        expected_buy_amount.saturating_mul(U256::from(slippage_bps)) / bps_denom;
+    let slippage_cut = expected_buy_amount.saturating_mul(U256::from(slippage_bps)) / bps_denom;
     let order_buy_amount = expected_buy_amount
         .saturating_sub(slippage_cut)
         .max(U256::from(1u64));
@@ -462,9 +460,7 @@ pub fn enrich_cow_signed_message(
     };
 
     let domain = typed_data.get("domain");
-    let domain_name = domain
-        .and_then(|d| d.get("name"))
-        .and_then(|v| v.as_str());
+    let domain_name = domain.and_then(|d| d.get("name")).and_then(|v| v.as_str());
     if domain_name != Some(DOMAIN_NAME) {
         return msg.to_string();
     }
@@ -488,7 +484,11 @@ pub fn enrich_cow_signed_message(
                 .get("signer")
                 .and_then(|v| v.as_str())
                 .or(fallback_signer)
-                .or_else(|| message.and_then(|m| m.get("receiver")).and_then(|v| v.as_str()));
+                .or_else(|| {
+                    message
+                        .and_then(|m| m.get("receiver"))
+                        .and_then(|v| v.as_str())
+                });
             let Some(owner) = signer_str.and_then(|s| Address::from_str(s.trim()).ok()) else {
                 return msg.to_string();
             };
@@ -687,13 +687,16 @@ mod tests {
         let enriched = enrich_cow_signed_message(&stored, 42161, Some(signer));
         let parsed: zilpay::serde_json::Value = zilpay::serde_json::from_str(&enriched).unwrap();
         let uid = parsed["cowOrderUid"].as_str().expect("cowOrderUid present");
-        let url = parsed["cowExplorerUrl"].as_str().expect("cowExplorerUrl present");
+        let url = parsed["cowExplorerUrl"]
+            .as_str()
+            .expect("cowExplorerUrl present");
 
         assert_eq!(uid.len(), 2 + 112);
         assert_eq!(url, format!("https://explorer.cow.fi/arb1/orders/{uid}"));
 
         // Non-CoW messages remain untouched
-        let plain = r#"{"type":"personal_sign","message":"hello","signature":"0x00","signer":"0x01"}"#;
+        let plain =
+            r#"{"type":"personal_sign","message":"hello","signature":"0x00","signer":"0x01"}"#;
         assert_eq!(enrich_cow_signed_message(plain, 1, None), plain);
     }
 }
