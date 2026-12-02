@@ -8,7 +8,6 @@ import 'package:bearby/src/rust/models/ftoken.dart';
 import 'package:bearby/src/rust/models/exchange.dart';
 import 'package:bearby/src/rust/models/exchange/cowswap.dart';
 import 'package:bearby/src/rust/models/exchange/pancakeswap.dart';
-import 'package:bearby/src/rust/models/exchange/plunderswap.dart';
 import 'package:bearby/src/rust/models/exchange/relay.dart';
 import 'package:bearby/src/rust/models/exchange/sunswap.dart';
 import 'package:bearby/src/rust/models/exchange/uniswap.dart';
@@ -18,8 +17,6 @@ extension ExchangeProviderMeta on ExchangeProvider {
         relay: (v) => v.field0.common,
         uniswap: (v) => v.field0.common,
         pancakeSwap: (v) => v.field0.common,
-        plunderSwap: (v) => v.field0.common,
-        zilSwap: (v) => v.field0.common,
         sunSwap: (v) => v.field0.common,
         cowSwap: (v) => v.field0.common,
       );
@@ -28,8 +25,6 @@ extension ExchangeProviderMeta on ExchangeProvider {
         relay: (v) => v.field0.quote,
         uniswap: (v) => v.field0.quote,
         pancakeSwap: (v) => v.field0.quote,
-        plunderSwap: (v) => v.field0.quote,
-        zilSwap: (v) => v.field0.quote,
         sunSwap: (v) => v.field0.quote,
         cowSwap: (v) => v.field0.quote,
       );
@@ -38,8 +33,6 @@ extension ExchangeProviderMeta on ExchangeProvider {
         relay: (v) => v.field0.cfg.defaultSlippageBps,
         uniswap: (v) => v.field0.cfg.defaultSlippageBps,
         pancakeSwap: (v) => v.field0.cfg.defaultSlippageBps,
-        plunderSwap: (v) => v.field0.cfg.defaultSlippageBps,
-        zilSwap: (_) => 50,
         sunSwap: (_) => 50,
         cowSwap: (v) => v.field0.cfg.defaultSlippageBps,
       );
@@ -48,23 +41,18 @@ extension ExchangeProviderMeta on ExchangeProvider {
         relay: (v) => v.field0.cfg.supportsPriceProtection,
         uniswap: (v) => v.field0.cfg.supportsPriceProtection,
         pancakeSwap: (v) => v.field0.cfg.supportsPriceProtection,
-        plunderSwap: (v) => v.field0.cfg.supportsPriceProtection,
-        zilSwap: (_) => false,
         sunSwap: (_) => false,
         cowSwap: (v) => v.field0.cfg.supportsPriceProtection,
       );
 
   /// Whether the user can route the swap to an arbitrary recipient address.
-  /// Disabled for every provider: the swap-router wrappers (PlunderSwap,
-  /// ZilSwap, SunFeeRouter) credit output to a hardcoded address and the
-  /// remaining on-chain routers route through the user's own account, so
-  /// there is no recipient parameter to override from this UI.
+  /// Disabled for every remaining provider: routers credit output to a
+  /// hardcoded address or the user's own account, so there is no recipient
+  /// parameter to override from this UI.
   bool get supportsCustomRecipient => map(
         relay: (_) => false,
         uniswap: (_) => false,
         pancakeSwap: (_) => false,
-        plunderSwap: (_) => false,
-        zilSwap: (_) => false,
         sunSwap: (_) => false,
         cowSwap: (_) => false,
       );
@@ -443,15 +431,6 @@ class ExchangeState extends ChangeNotifier {
       pancakeSwap: (v) => ExchangeProvider.pancakeSwap(PancakeMeta(
         common: v.field0.common,
         cfg: v.field0.cfg,
-        quote: null,
-      )),
-      plunderSwap: (v) => ExchangeProvider.plunderSwap(PlunderMeta(
-        common: v.field0.common,
-        cfg: v.field0.cfg,
-        quote: null,
-      )),
-      zilSwap: (v) => ExchangeProvider.zilSwap(ZilSwapMeta(
-        common: v.field0.common,
         quote: null,
       )),
       sunSwap: (v) => ExchangeProvider.sunSwap(SunSwapMeta(

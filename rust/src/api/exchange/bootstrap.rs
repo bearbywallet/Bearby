@@ -5,14 +5,13 @@ use flutter_rust_bridge::frb;
 use zilpay::background::bg_provider::ProvidersManagement;
 use zilpay::background::bg_wallet::WalletManagement;
 use zilpay::crypto::slip44::{BITCOIN, TRON, ZILLIQA};
-use zilpay::proto::pubkey::PubKey;
 use zilpay::rpc::network_config::ChainConfig;
 use zilpay::wallet::bitcoin_wallet::BitcoinWallet;
 use zilpay::wallet::wallet_storage::StorageOperations;
 
 use crate::models::exchange::{
-    CowMeta, ExchangeAsset, ExchangeProvider, PancakeMeta, PlunderMeta, ProviderQuote, RelayMeta,
-    SunSwapMeta, UniswapMeta, ZilSwapMeta,
+    CowMeta, ExchangeAsset, ExchangeProvider, PancakeMeta, ProviderQuote, RelayMeta, SunSwapMeta,
+    UniswapMeta,
 };
 use crate::utils::{
     errors::{BackgroundError, ServiceError},
@@ -23,18 +22,6 @@ fn chain_matches_network(chain: &ChainConfig, is_testnet: bool) -> bool {
     chain.testnet.unwrap_or(false) == is_testnet
 }
 
-const fn zilliqa_mode_addr_type(zil_evm_mode: bool) -> u8 {
-    if zil_evm_mode {
-        1
-    } else {
-        0
-    }
-}
-
-fn zilliqa_token_matches_mode(slip_44: u32, addr_prefix: u8, zil_evm_mode: bool) -> bool {
-    slip_44 != ZILLIQA || addr_prefix == zilliqa_mode_addr_type(zil_evm_mode)
-}
-
 fn provider_names(providers: &[ExchangeProvider]) -> String {
     let mut names: Vec<&str> = providers
         .iter()
@@ -42,8 +29,6 @@ fn provider_names(providers: &[ExchangeProvider]) -> String {
             ExchangeProvider::Relay(_) => "Relay",
             ExchangeProvider::Uniswap(_) => "Uniswap",
             ExchangeProvider::PancakeSwap(_) => "PancakeSwap",
-            ExchangeProvider::PlunderSwap(_) => "PlunderSwap",
-            ExchangeProvider::ZilSwap(_) => "ZilSwap",
             ExchangeProvider::SunSwap(_) => "SunSwap",
             ExchangeProvider::CowSwap(_) => "CowSwap",
         })
@@ -97,18 +82,11 @@ pub fn bootstrap_exchange_providers(
 
     let mut relay_accounts: HashMap<u32, String> =
         HashMap::with_capacity(wallet_data.slip44_accounts.len());
-    let mut zil_evm_account: Option<String> = None;
     for (slip44, bip_accounts) in &wallet_data.slip44_accounts {
         let accounts = bip_accounts
             .get(&wallet_data.bip)
             .or_else(|| bip_accounts.values().next());
         if let Some(account) = accounts.and_then(|items| items.get(account_index)) {
-            let is_zilliqa_evm = *slip44 == ZILLIQA
-                && matches!(&account.pub_key, Some(PubKey::Secp256k1Keccak256(_)));
-            if is_zilliqa_evm {
-                zil_evm_account = Some(account.addr.auto_format());
-            }
-
             if *slip44 == BITCOIN {
                 let btc_chain_hash = all_providers
                     .iter()
@@ -158,12 +136,9 @@ pub fn bootstrap_exchange_providers(
         }
     }
 
-    let zil_evm_mode = zil_evm_account.is_some();
-    let zil_mode_addr_type = zilliqa_mode_addr_type(zil_evm_mode);
     eprintln!(
-        "[exchange-bootstrap] wallet_index={wallet_index} account_index={account_index} active_chain_hash={} current_is_testnet={current_is_testnet} zil_mode={} zil_addr_type={zil_mode_addr_type} relay_accounts={}",
+        "[exchange-bootstrap] wallet_index={wallet_index} account_index={account_index} active_chain_hash={} current_is_testnet={current_is_testnet} relay_accounts={}",
         wallet_data.chain_hash,
-        if zil_evm_mode { "evm" } else { "scilla" },
         relay_accounts.len()
     );
 
@@ -193,7 +168,7 @@ pub fn bootstrap_exchange_providers(
                           chain_hash: u64|
      -> Vec<ExchangeProvider> {
         let account_addr = relay_accounts.get(&slip_44);
-        let mut providers = Vec::with_capacity(7);
+        let mut providers = Vec::with_capacity(5);
 
         if let Some(account_addr) = account_addr {
             if addr_prefix == 1
@@ -225,26 +200,6 @@ pub fn bootstrap_exchange_providers(
                 account_addr,
             ) {
                 providers.push(ExchangeProvider::Relay(meta));
-            }
-
-            if addr_prefix == 0 && slip_44 == ZILLIQA {
-                if let Some(meta) =
-                    ZilSwapMeta::for_chain(chain_hash, chain_id, slip_44, account_addr)
-                {
-                    providers.push(ExchangeProvider::ZilSwap(meta));
-                }
-            }
-
-            if addr_prefix == 1 && slip_44 == ZILLIQA {
-                if let Some(evm_addr) = zil_evm_account.as_deref() {
-                    if crate::models::exchange::plunderswap::is_supported_chain(chain_id) {
-                        if let Some(meta) =
-                            PlunderMeta::for_chain(chain_hash, chain_id, slip_44, evm_addr)
-                        {
-                            providers.push(ExchangeProvider::PlunderSwap(meta));
-                        }
-                    }
-                }
             }
 
             if addr_prefix == 4 && slip_44 == TRON {
@@ -280,7 +235,6 @@ pub fn bootstrap_exchange_providers(
     };
 
     let mut assets: HashMap<(u64, usize, u8), ExchangeAsset> = HashMap::with_capacity(total_tokens);
-    let mut skipped_mode_tokens = 0usize;
 
     for provider in all_providers
         .into_iter()
@@ -291,16 +245,6 @@ pub fn bootstrap_exchange_providers(
         let chain_id = chain.chain_id();
         for token in chain.ftokens {
             let addr_prefix = token.addr.prefix_type();
-            if !zilliqa_token_matches_mode(slip_44, addr_prefix, zil_evm_mode) {
-                skipped_mode_tokens = skipped_mode_tokens.saturating_add(1);
-                eprintln!(
-                    "[exchange-bootstrap] skip mode-mismatch provider_token symbol={} chain_hash={} addr_type={} expected_addr_type={zil_mode_addr_type}",
-                    token.symbol,
-                    token.chain_hash,
-                    addr_prefix
-                );
-                continue;
-            }
             let key = (token.chain_hash, token.addr.to_hash(), addr_prefix);
             let mut providers = make_providers(
                 addr_prefix,
@@ -330,18 +274,6 @@ pub fn bootstrap_exchange_providers(
     for wallet in core.wallets.iter() {
         for token in wallet.get_ftokens().map_err(|e| e.to_string())? {
             let addr_prefix = token.addr.prefix_type();
-            if let Some(&(slip_44, _)) = chain_meta.get(&token.chain_hash) {
-                if !zilliqa_token_matches_mode(slip_44, addr_prefix, zil_evm_mode) {
-                    skipped_mode_tokens = skipped_mode_tokens.saturating_add(1);
-                    eprintln!(
-                        "[exchange-bootstrap] skip mode-mismatch wallet_token symbol={} chain_hash={} addr_type={} expected_addr_type={zil_mode_addr_type}",
-                        token.symbol,
-                        token.chain_hash,
-                        addr_prefix
-                    );
-                    continue;
-                }
-            }
             let key = (token.chain_hash, token.addr.to_hash(), addr_prefix);
             match assets.get_mut(&key) {
                 Some(existing) => {
@@ -394,7 +326,7 @@ pub fn bootstrap_exchange_providers(
         .collect();
     result.sort_by(|a, b| compare_assets(a, b, active_chain_hash, &chain_rank));
     eprintln!(
-        "[exchange-bootstrap] complete assets={} skipped_mode_tokens={skipped_mode_tokens}",
+        "[exchange-bootstrap] complete assets={}",
         result.len()
     );
 
@@ -402,7 +334,7 @@ pub fn bootstrap_exchange_providers(
 }
 
 /// Phase 2 — async provider validation. Runs every eager gate in parallel, pruning providers a
-/// single probe proves dead. Providers without an eager gate (Uniswap/Pancake/Relay/ZilSwap) are
+/// single probe proves dead. Lazy-only providers (Uniswap, PancakeSwap) are
 /// validated lazily by the 10s quote loop instead. Returns the validated list and whether any
 /// pruning actually occurred (caller skips redundant republish when `false`).
 pub async fn validate_exchange_providers(

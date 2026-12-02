@@ -35,7 +35,6 @@ import 'models/connection.dart';
 import 'models/exchange.dart';
 import 'models/exchange/cowswap.dart';
 import 'models/exchange/pancakeswap.dart';
-import 'models/exchange/plunderswap.dart';
 import 'models/exchange/relay.dart';
 import 'models/exchange/sunswap.dart';
 import 'models/exchange/uniswap.dart';
@@ -244,9 +243,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PancakeMeta dco_decode_box_autoadd_pancake_meta(dynamic raw);
 
   @protected
-  PlunderMeta dco_decode_box_autoadd_plunder_meta(dynamic raw);
-
-  @protected
   ProviderQuote dco_decode_box_autoadd_provider_quote(dynamic raw);
 
   @protected
@@ -320,9 +316,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   WalletSettingsInfo dco_decode_box_autoadd_wallet_settings_info(dynamic raw);
-
-  @protected
-  ZilSwapMeta dco_decode_box_autoadd_zil_swap_meta(dynamic raw);
 
   @protected
   BrowserSettingsInfo dco_decode_browser_settings_info(dynamic raw);
@@ -653,12 +646,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PancakeMeta dco_decode_pancake_meta(dynamic raw);
 
   @protected
-  PlunderCfg dco_decode_plunder_cfg(dynamic raw);
-
-  @protected
-  PlunderMeta dco_decode_plunder_meta(dynamic raw);
-
-  @protected
   PreparedSwapInfo dco_decode_prepared_swap_info(dynamic raw);
 
   @protected
@@ -837,9 +824,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   WalletSettingsInfo dco_decode_wallet_settings_info(dynamic raw);
-
-  @protected
-  ZilSwapMeta dco_decode_zil_swap_meta(dynamic raw);
 
   @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
@@ -1033,9 +1017,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PancakeMeta sse_decode_box_autoadd_pancake_meta(SseDeserializer deserializer);
 
   @protected
-  PlunderMeta sse_decode_box_autoadd_plunder_meta(SseDeserializer deserializer);
-
-  @protected
   ProviderQuote sse_decode_box_autoadd_provider_quote(
       SseDeserializer deserializer);
 
@@ -1115,10 +1096,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   WalletSettingsInfo sse_decode_box_autoadd_wallet_settings_info(
-      SseDeserializer deserializer);
-
-  @protected
-  ZilSwapMeta sse_decode_box_autoadd_zil_swap_meta(
       SseDeserializer deserializer);
 
   @protected
@@ -1489,12 +1466,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PancakeMeta sse_decode_pancake_meta(SseDeserializer deserializer);
 
   @protected
-  PlunderCfg sse_decode_plunder_cfg(SseDeserializer deserializer);
-
-  @protected
-  PlunderMeta sse_decode_plunder_meta(SseDeserializer deserializer);
-
-  @protected
   PreparedSwapInfo sse_decode_prepared_swap_info(SseDeserializer deserializer);
 
   @protected
@@ -1697,9 +1668,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
-  ZilSwapMeta sse_decode_zil_swap_meta(SseDeserializer deserializer);
-
-  @protected
   void sse_encode_AnyhowException(
       AnyhowException self, SseSerializer serializer);
 
@@ -1895,10 +1863,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       PancakeMeta self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_plunder_meta(
-      PlunderMeta self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_provider_quote(
       ProviderQuote self, SseSerializer serializer);
 
@@ -1982,10 +1946,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_wallet_settings_info(
       WalletSettingsInfo self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_zil_swap_meta(
-      ZilSwapMeta self, SseSerializer serializer);
 
   @protected
   void sse_encode_browser_settings_info(
@@ -2366,12 +2326,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_pancake_meta(PancakeMeta self, SseSerializer serializer);
 
   @protected
-  void sse_encode_plunder_cfg(PlunderCfg self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_plunder_meta(PlunderMeta self, SseSerializer serializer);
-
-  @protected
   void sse_encode_prepared_swap_info(
       PreparedSwapInfo self, SseSerializer serializer);
 
@@ -2577,9 +2531,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_wallet_settings_info(
       WalletSettingsInfo self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_zil_swap_meta(ZilSwapMeta self, SseSerializer serializer);
 }
 
 // Section: wire_class

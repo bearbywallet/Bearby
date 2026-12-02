@@ -26,8 +26,6 @@ pub(in crate::models::exchange) async fn evaluate_support_eager(
                 ExchangeProvider::Relay(_)
                 | ExchangeProvider::Uniswap(_)
                 | ExchangeProvider::PancakeSwap(_)
-                | ExchangeProvider::PlunderSwap(_)
-                | ExchangeProvider::ZilSwap(_)
                 | ExchangeProvider::SunSwap(_) => None,
             })?;
             let valid_chain = is_supported_chain(meta.common.chain_id);

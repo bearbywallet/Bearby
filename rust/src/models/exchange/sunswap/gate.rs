@@ -39,8 +39,6 @@ pub(in crate::models::exchange) async fn evaluate_liquidity_eager(
         ExchangeProvider::Relay(_)
         | ExchangeProvider::Uniswap(_)
         | ExchangeProvider::PancakeSwap(_)
-        | ExchangeProvider::PlunderSwap(_)
-        | ExchangeProvider::ZilSwap(_)
         | ExchangeProvider::CowSwap(_) => None,
     }) else {
         return Vec::new();

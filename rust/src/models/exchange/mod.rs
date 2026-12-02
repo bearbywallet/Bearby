@@ -1,12 +1,10 @@
 pub mod cowswap;
 pub mod gate;
 pub mod pancakeswap;
-pub mod plunderswap;
 pub mod relay;
 pub mod sunswap;
 pub mod uniswap;
 pub mod univ_router;
-pub mod zilswap;
 
 use std::borrow::Cow;
 use std::str::FromStr;
@@ -21,7 +19,6 @@ use super::transactions::request::TransactionRequestInfo;
 
 pub use cowswap::CowMeta;
 pub use pancakeswap::PancakeMeta;
-pub use plunderswap::PlunderMeta;
 pub use relay::RelayMeta;
 pub use sunswap::SunSwapMeta;
 pub use uniswap::UniswapMeta;
@@ -68,34 +65,6 @@ pub struct ProviderQuote {
     pub is_wrap_unwrap: bool,
 }
 
-#[derive(Debug, Clone)]
-pub struct ZilSwapMeta {
-    pub common: ProviderCommon,
-    pub quote: Option<ProviderQuote>,
-}
-
-impl ZilSwapMeta {
-    #[frb(ignore)]
-    pub fn for_chain(
-        chain_hash: u64,
-        chain_id: u64,
-        slip44: u32,
-        account_addr: &str,
-    ) -> Option<Self> {
-        zilswap::is_supported_chain(chain_id).then(|| Self {
-            common: ProviderCommon {
-                chain_hash,
-                chain_id,
-                slip44,
-                account_addr: account_addr.to_owned(),
-                icon_asset: "assets/icons/zilswap.svg".to_owned(),
-                display_name: "ZilSwap".to_owned(),
-            },
-            quote: None,
-        })
-    }
-}
-
 macro_rules! identity_from_common {
     ($ty:ty) => {
         impl PartialEq for $ty {
@@ -125,8 +94,6 @@ macro_rules! identity_from_common {
 identity_from_common!(RelayMeta);
 identity_from_common!(UniswapMeta);
 identity_from_common!(PancakeMeta);
-identity_from_common!(PlunderMeta);
-identity_from_common!(ZilSwapMeta);
 identity_from_common!(SunSwapMeta);
 identity_from_common!(CowMeta);
 
@@ -135,25 +102,18 @@ pub enum ExchangeProvider {
     Relay(RelayMeta),
     Uniswap(UniswapMeta),
     PancakeSwap(PancakeMeta),
-    PlunderSwap(PlunderMeta),
-    ZilSwap(ZilSwapMeta),
     SunSwap(SunSwapMeta),
     CowSwap(CowMeta),
 }
 
 impl ExchangeProvider {
     /// `true` for bridge providers that can route across chains (Relay).
-    /// `false` for same-chain DEX providers (Uniswap, PancakeSwap, PlunderSwap, ZilSwap, SunSwap, CowSwap).
+    /// `false` for same-chain DEX providers (Uniswap, PancakeSwap, SunSwap, CowSwap).
     #[frb(ignore)]
     pub const fn is_bridge(&self) -> bool {
         match self {
             Self::Relay(_) => true,
-            Self::Uniswap(_)
-            | Self::PancakeSwap(_)
-            | Self::PlunderSwap(_)
-            | Self::ZilSwap(_)
-            | Self::SunSwap(_)
-            | Self::CowSwap(_) => false,
+            Self::Uniswap(_) | Self::PancakeSwap(_) | Self::SunSwap(_) | Self::CowSwap(_) => false,
         }
     }
 
@@ -163,8 +123,6 @@ impl ExchangeProvider {
             Self::Relay(m) => &m.common,
             Self::Uniswap(m) => &m.common,
             Self::PancakeSwap(m) => &m.common,
-            Self::PlunderSwap(m) => &m.common,
-            Self::ZilSwap(m) => &m.common,
             Self::SunSwap(m) => &m.common,
             Self::CowSwap(m) => &m.common,
         }
@@ -176,8 +134,6 @@ impl ExchangeProvider {
             Self::Relay(m) => m.quote.as_ref(),
             Self::Uniswap(m) => m.quote.as_ref(),
             Self::PancakeSwap(m) => m.quote.as_ref(),
-            Self::PlunderSwap(m) => m.quote.as_ref(),
-            Self::ZilSwap(m) => m.quote.as_ref(),
             Self::SunSwap(m) => m.quote.as_ref(),
             Self::CowSwap(m) => m.quote.as_ref(),
         }
@@ -197,14 +153,6 @@ impl ExchangeProvider {
             Self::PancakeSwap(mut m) => {
                 m.quote = quote;
                 Self::PancakeSwap(m)
-            }
-            Self::PlunderSwap(mut m) => {
-                m.quote = quote;
-                Self::PlunderSwap(m)
-            }
-            Self::ZilSwap(mut m) => {
-                m.quote = quote;
-                Self::ZilSwap(m)
             }
             Self::SunSwap(mut m) => {
                 m.quote = quote;
@@ -232,11 +180,9 @@ impl ExchangeProvider {
         match self {
             Self::Uniswap(m) => m.cfg.default_slippage_bps,
             Self::PancakeSwap(m) => m.cfg.default_slippage_bps,
-            Self::PlunderSwap(m) => m.cfg.default_slippage_bps,
             Self::SunSwap(m) => m.cfg.default_slippage_bps,
             Self::Relay(m) => m.cfg.default_slippage_bps,
             Self::CowSwap(m) => m.cfg.default_slippage_bps,
-            Self::ZilSwap(_) => 50,
         }
     }
 
@@ -245,11 +191,9 @@ impl ExchangeProvider {
         match self {
             Self::Uniswap(m) => m.cfg.supports_price_protection,
             Self::PancakeSwap(m) => m.cfg.supports_price_protection,
-            Self::PlunderSwap(m) => m.cfg.supports_price_protection,
             Self::SunSwap(m) => m.cfg.supports_price_protection,
             Self::Relay(m) => m.cfg.supports_price_protection,
             Self::CowSwap(m) => m.cfg.supports_price_protection,
-            Self::ZilSwap(_) => false,
         }
     }
 
@@ -265,12 +209,6 @@ impl ExchangeProvider {
             Self::PancakeSwap(_) => {
                 addr_type == 1 && slip44 != ZILLIQA && pancakeswap::is_supported_chain(chain_id)
             }
-            Self::PlunderSwap(_) => {
-                addr_type == 1 && slip44 == ZILLIQA && plunderswap::is_supported_chain(chain_id)
-            }
-            Self::ZilSwap(_) => {
-                addr_type == 0 && slip44 == ZILLIQA && zilswap::is_supported_chain(chain_id)
-            }
             Self::SunSwap(_) => addr_type == 4 && slip44 == TRON,
             Self::CowSwap(_) => {
                 addr_type == 1 && slip44 != ZILLIQA && cowswap::is_supported_chain(chain_id)
@@ -282,12 +220,7 @@ impl ExchangeProvider {
     pub const fn is_relay(&self) -> bool {
         match self {
             Self::Relay(_) => true,
-            Self::Uniswap(_)
-            | Self::PancakeSwap(_)
-            | Self::PlunderSwap(_)
-            | Self::ZilSwap(_)
-            | Self::SunSwap(_)
-            | Self::CowSwap(_) => false,
+            Self::Uniswap(_) | Self::PancakeSwap(_) | Self::SunSwap(_) | Self::CowSwap(_) => false,
         }
     }
 
@@ -309,16 +242,9 @@ impl ExchangeProvider {
                     .ok_or_else(|| "no engine".to_string())??;
                 univ_router::is_wrap_unwrap(&cfg, from_asset, to_asset, from.token.native)
             }
-            Self::PlunderSwap(meta) => {
-                plunderswap::is_wrap_unwrap(meta, from, to, from_asset, to_asset)
-            }
-            Self::SunSwap(meta) => {
-                sunswap::is_wrap_unwrap(meta, from, to, from_asset, to_asset)
-            }
-            Self::CowSwap(meta) => {
-                cowswap::is_wrap_unwrap(meta, from, to, from_asset, to_asset)
-            }
-            Self::Relay(_) | Self::ZilSwap(_) => Ok(false),
+            Self::SunSwap(meta) => sunswap::is_wrap_unwrap(meta, from, to, from_asset, to_asset),
+            Self::CowSwap(meta) => cowswap::is_wrap_unwrap(meta, from, to, from_asset, to_asset),
+            Self::Relay(_) => Ok(false),
         }
     }
 
@@ -340,12 +266,9 @@ impl ExchangeProvider {
                         .then(|| Cow::Owned(p.common().account_addr.clone()))
                 })
                 .unwrap_or_else(|| Cow::Borrowed(self.common().account_addr.as_str())),
-            Self::Uniswap(_)
-            | Self::PancakeSwap(_)
-            | Self::PlunderSwap(_)
-            | Self::ZilSwap(_)
-            | Self::SunSwap(_)
-            | Self::CowSwap(_) => Cow::Borrowed(self.common().account_addr.as_str()),
+            Self::Uniswap(_) | Self::PancakeSwap(_) | Self::SunSwap(_) | Self::CowSwap(_) => {
+                Cow::Borrowed(self.common().account_addr.as_str())
+            }
         };
 
         match self {
@@ -367,13 +290,6 @@ impl ExchangeProvider {
                 .await
             }
             Self::Relay(meta) => relay::relay_quote_info(meta, from, to, amount).await,
-            Self::ZilSwap(meta) => {
-                zilswap::zilswap_quote_info(meta, from, to, from_asset, to_asset, amount).await
-            }
-            Self::PlunderSwap(meta) => {
-                plunderswap::plunderswap_quote_info(meta, from, to, from_asset, to_asset, amount)
-                    .await
-            }
             Self::SunSwap(meta) => {
                 sunswap::sunswap_quote_info(meta, from, to, from_asset, to_asset, amount).await
             }
@@ -431,13 +347,6 @@ impl ExchangeProvider {
                 )
                 .await
             }
-            Self::ZilSwap(meta) => {
-                zilswap::zilswap_check_approval(meta, from, to, amount, approve_title, icon).await
-            }
-            Self::PlunderSwap(meta) => {
-                plunderswap::plunderswap_check_approval(meta, from, to, amount, approve_title, icon)
-                    .await
-            }
             Self::SunSwap(meta) => {
                 sunswap::sunswap_check_approval(meta, from, to, amount, approve_title, icon).await
             }
@@ -479,12 +388,6 @@ impl ExchangeProvider {
                 .await
             }
             Self::Relay(_) => relay::relay_prepare_swap(from, to, amount).await,
-            Self::ZilSwap(meta) => {
-                zilswap::zilswap_prepare_swap(meta, from, to, amount, slippage_bps).await
-            }
-            Self::PlunderSwap(meta) => {
-                plunderswap::plunderswap_prepare_swap(meta, from, to, amount, slippage_bps).await
-            }
             Self::SunSwap(meta) => {
                 sunswap::sunswap_prepare_swap(meta, from, to, amount, slippage_bps).await
             }
@@ -534,20 +437,6 @@ impl ExchangeProvider {
                 )
                 .await
             }
-            Self::ZilSwap(_) => {
-                zilswap::zilswap_finalize_swap(
-                    quote_blob, chain_hash, swap_title, swap_info, icon, out_token,
-                )
-                .await
-            }
-            Self::PlunderSwap(_) => {
-                let swapper =
-                    AlloyAddress::from_str(&common.account_addr).map_err(|e| e.to_string())?;
-                plunderswap::plunderswap_finalize_swap(
-                    quote_blob, chain_hash, swapper, swap_title, swap_info, icon, out_token,
-                )
-                .await
-            }
             Self::SunSwap(meta) => {
                 sunswap::sunswap_finalize_swap(
                     meta, quote_blob, swap_title, swap_info, icon, out_token,
@@ -574,11 +463,7 @@ impl ExchangeProvider {
         match self {
             Self::Uniswap(m) => Some(m.resolve()),
             Self::PancakeSwap(m) => Some(m.resolve()),
-            Self::Relay(_)
-            | Self::PlunderSwap(_)
-            | Self::ZilSwap(_)
-            | Self::SunSwap(_)
-            | Self::CowSwap(_) => None,
+            Self::Relay(_) | Self::SunSwap(_) | Self::CowSwap(_) => None,
         }
     }
 
@@ -589,11 +474,10 @@ impl ExchangeProvider {
     #[frb(ignore)]
     pub const fn eager_gate(&self) -> Option<EagerGate> {
         match self {
-            Self::PlunderSwap(_) => Some(EagerGate::Plunder),
             Self::SunSwap(_) => Some(EagerGate::Sun),
             Self::Relay(_) => Some(EagerGate::Relay),
             Self::CowSwap(_) => Some(EagerGate::Cow),
-            Self::Uniswap(_) | Self::PancakeSwap(_) | Self::ZilSwap(_) => None,
+            Self::Uniswap(_) | Self::PancakeSwap(_) => None,
         }
     }
 }
@@ -604,7 +488,6 @@ impl ExchangeProvider {
 /// [`ExchangeProvider::eager_gate`], so adding a provider = one arm there + one module fn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum EagerGate {
-    Plunder,
     Sun,
     Relay,
     Cow,
@@ -624,8 +507,6 @@ impl ExchangeAsset {
             ExchangeProvider::Relay(meta) => Some(meta),
             ExchangeProvider::Uniswap(_)
             | ExchangeProvider::PancakeSwap(_)
-            | ExchangeProvider::PlunderSwap(_)
-            | ExchangeProvider::ZilSwap(_)
             | ExchangeProvider::SunSwap(_)
             | ExchangeProvider::CowSwap(_) => None,
         })

@@ -6,7 +6,6 @@
 import '../frb_generated.dart';
 import 'exchange/cowswap.dart';
 import 'exchange/pancakeswap.dart';
-import 'exchange/plunderswap.dart';
 import 'exchange/relay.dart';
 import 'exchange/sunswap.dart';
 import 'exchange/uniswap.dart';
@@ -53,12 +52,6 @@ sealed class ExchangeProvider with _$ExchangeProvider {
   const factory ExchangeProvider.pancakeSwap(
     PancakeMeta field0,
   ) = ExchangeProvider_PancakeSwap;
-  const factory ExchangeProvider.plunderSwap(
-    PlunderMeta field0,
-  ) = ExchangeProvider_PlunderSwap;
-  const factory ExchangeProvider.zilSwap(
-    ZilSwapMeta field0,
-  ) = ExchangeProvider_ZilSwap;
   const factory ExchangeProvider.sunSwap(
     SunSwapMeta field0,
   ) = ExchangeProvider_SunSwap;
@@ -237,25 +230,4 @@ class SwapParams {
           to == other.to &&
           amountIn == other.amountIn &&
           slippageBps == other.slippageBps;
-}
-
-class ZilSwapMeta {
-  final ProviderCommon common;
-  final ProviderQuote? quote;
-
-  const ZilSwapMeta({
-    required this.common,
-    this.quote,
-  });
-
-  @override
-  int get hashCode => common.hashCode ^ quote.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ZilSwapMeta &&
-          runtimeType == other.runtimeType &&
-          common == other.common &&
-          quote == other.quote;
 }

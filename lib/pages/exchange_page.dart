@@ -621,9 +621,8 @@ class _ExchangePageState extends State<ExchangePage> with StatusBarMixin {
     final recipient = to.providers.firstOrNull?.common.accountAddr ?? '';
     // Use the selected (best-quoted) provider when available. If no quote has
     // landed yet, fall back to inspecting every provider that can route this
-    // pair: if any of them disallows custom recipient (e.g. PlunderSwap /
-    // ZilSwap), disable the button so the user can't pick an address that
-    // would be silently ignored.
+    // pair: if any of them disallows custom recipient, disable the button so
+    // the user can't pick an address that would be silently ignored.
     final allowCustomRecipient = selectedProvider != null
         ? selectedProvider.supportsCustomRecipient
         : to.providers.isNotEmpty &&

@@ -6626,20 +6626,10 @@ impl SseDecode for crate::models::exchange::ExchangeProvider {
             }
             3 => {
                 let mut var_field0 =
-                    <crate::models::exchange::plunderswap::PlunderMeta>::sse_decode(deserializer);
-                return crate::models::exchange::ExchangeProvider::PlunderSwap(var_field0);
-            }
-            4 => {
-                let mut var_field0 =
-                    <crate::models::exchange::ZilSwapMeta>::sse_decode(deserializer);
-                return crate::models::exchange::ExchangeProvider::ZilSwap(var_field0);
-            }
-            5 => {
-                let mut var_field0 =
                     <crate::models::exchange::sunswap::SunSwapMeta>::sse_decode(deserializer);
                 return crate::models::exchange::ExchangeProvider::SunSwap(var_field0);
             }
-            6 => {
+            4 => {
                 let mut var_field0 =
                     <crate::models::exchange::cowswap::CowMeta>::sse_decode(deserializer);
                 return crate::models::exchange::ExchangeProvider::CowSwap(var_field0);
@@ -7923,34 +7913,6 @@ impl SseDecode for crate::models::exchange::pancakeswap::PancakeMeta {
     }
 }
 
-impl SseDecode for crate::models::exchange::plunderswap::PlunderCfg {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_defaultSlippageBps = <u32>::sse_decode(deserializer);
-        let mut var_supportsPriceProtection = <bool>::sse_decode(deserializer);
-        return crate::models::exchange::plunderswap::PlunderCfg {
-            default_slippage_bps: var_defaultSlippageBps,
-            supports_price_protection: var_supportsPriceProtection,
-        };
-    }
-}
-
-impl SseDecode for crate::models::exchange::plunderswap::PlunderMeta {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_common = <crate::models::exchange::ProviderCommon>::sse_decode(deserializer);
-        let mut var_cfg =
-            <crate::models::exchange::plunderswap::PlunderCfg>::sse_decode(deserializer);
-        let mut var_quote =
-            <Option<crate::models::exchange::ProviderQuote>>::sse_decode(deserializer);
-        return crate::models::exchange::plunderswap::PlunderMeta {
-            common: var_common,
-            cfg: var_cfg,
-            quote: var_quote,
-        };
-    }
-}
-
 impl SseDecode for crate::api::exchange::ledger::PreparedSwapInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -8977,19 +8939,6 @@ impl SseDecode for crate::models::settings::WalletSettingsInfo {
             max_connections: var_maxConnections,
             request_timeout_secs: var_requestTimeoutSecs,
             rates_api_options: var_ratesApiOptions,
-        };
-    }
-}
-
-impl SseDecode for crate::models::exchange::ZilSwapMeta {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_common = <crate::models::exchange::ProviderCommon>::sse_decode(deserializer);
-        let mut var_quote =
-            <Option<crate::models::exchange::ProviderQuote>>::sse_decode(deserializer);
-        return crate::models::exchange::ZilSwapMeta {
-            common: var_common,
-            quote: var_quote,
         };
     }
 }
@@ -10244,17 +10193,11 @@ impl flutter_rust_bridge::IntoDart for crate::models::exchange::ExchangeProvider
             crate::models::exchange::ExchangeProvider::PancakeSwap(field0) => {
                 [2.into_dart(), field0.into_into_dart().into_dart()].into_dart()
             }
-            crate::models::exchange::ExchangeProvider::PlunderSwap(field0) => {
+            crate::models::exchange::ExchangeProvider::SunSwap(field0) => {
                 [3.into_dart(), field0.into_into_dart().into_dart()].into_dart()
             }
-            crate::models::exchange::ExchangeProvider::ZilSwap(field0) => {
-                [4.into_dart(), field0.into_into_dart().into_dart()].into_dart()
-            }
-            crate::models::exchange::ExchangeProvider::SunSwap(field0) => {
-                [5.into_dart(), field0.into_into_dart().into_dart()].into_dart()
-            }
             crate::models::exchange::ExchangeProvider::CowSwap(field0) => {
-                [6.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+                [4.into_dart(), field0.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -10698,49 +10641,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::exchange::pancakeswap::Pan
     for crate::models::exchange::pancakeswap::PancakeMeta
 {
     fn into_into_dart(self) -> crate::models::exchange::pancakeswap::PancakeMeta {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::models::exchange::plunderswap::PlunderCfg {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.default_slippage_bps.into_into_dart().into_dart(),
-            self.supports_price_protection.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::models::exchange::plunderswap::PlunderCfg
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::models::exchange::plunderswap::PlunderCfg>
-    for crate::models::exchange::plunderswap::PlunderCfg
-{
-    fn into_into_dart(self) -> crate::models::exchange::plunderswap::PlunderCfg {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::models::exchange::plunderswap::PlunderMeta {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.common.into_into_dart().into_dart(),
-            self.cfg.into_into_dart().into_dart(),
-            self.quote.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::models::exchange::plunderswap::PlunderMeta
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::models::exchange::plunderswap::PlunderMeta>
-    for crate::models::exchange::plunderswap::PlunderMeta
-{
-    fn into_into_dart(self) -> crate::models::exchange::plunderswap::PlunderMeta {
         self
     }
 }
@@ -11728,27 +11628,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::settings::WalletSettingsIn
         self
     }
 }
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::models::exchange::ZilSwapMeta {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.common.into_into_dart().into_dart(),
-            self.quote.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::models::exchange::ZilSwapMeta
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::models::exchange::ZilSwapMeta>
-    for crate::models::exchange::ZilSwapMeta
-{
-    fn into_into_dart(self) -> crate::models::exchange::ZilSwapMeta {
-        self
-    }
-}
 
 impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -12215,20 +12094,12 @@ impl SseEncode for crate::models::exchange::ExchangeProvider {
                 <i32>::sse_encode(2, serializer);
                 <crate::models::exchange::pancakeswap::PancakeMeta>::sse_encode(field0, serializer);
             }
-            crate::models::exchange::ExchangeProvider::PlunderSwap(field0) => {
-                <i32>::sse_encode(3, serializer);
-                <crate::models::exchange::plunderswap::PlunderMeta>::sse_encode(field0, serializer);
-            }
-            crate::models::exchange::ExchangeProvider::ZilSwap(field0) => {
-                <i32>::sse_encode(4, serializer);
-                <crate::models::exchange::ZilSwapMeta>::sse_encode(field0, serializer);
-            }
             crate::models::exchange::ExchangeProvider::SunSwap(field0) => {
-                <i32>::sse_encode(5, serializer);
+                <i32>::sse_encode(3, serializer);
                 <crate::models::exchange::sunswap::SunSwapMeta>::sse_encode(field0, serializer);
             }
             crate::models::exchange::ExchangeProvider::CowSwap(field0) => {
-                <i32>::sse_encode(6, serializer);
+                <i32>::sse_encode(4, serializer);
                 <crate::models::exchange::cowswap::CowMeta>::sse_encode(field0, serializer);
             }
             _ => {
@@ -13203,23 +13074,6 @@ impl SseEncode for crate::models::exchange::pancakeswap::PancakeMeta {
     }
 }
 
-impl SseEncode for crate::models::exchange::plunderswap::PlunderCfg {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <u32>::sse_encode(self.default_slippage_bps, serializer);
-        <bool>::sse_encode(self.supports_price_protection, serializer);
-    }
-}
-
-impl SseEncode for crate::models::exchange::plunderswap::PlunderMeta {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::models::exchange::ProviderCommon>::sse_encode(self.common, serializer);
-        <crate::models::exchange::plunderswap::PlunderCfg>::sse_encode(self.cfg, serializer);
-        <Option<crate::models::exchange::ProviderQuote>>::sse_encode(self.quote, serializer);
-    }
-}
-
 impl SseEncode for crate::api::exchange::ledger::PreparedSwapInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -13917,14 +13771,6 @@ impl SseEncode for crate::models::settings::WalletSettingsInfo {
         <u8>::sse_encode(self.max_connections, serializer);
         <u32>::sse_encode(self.request_timeout_secs, serializer);
         <u8>::sse_encode(self.rates_api_options, serializer);
-    }
-}
-
-impl SseEncode for crate::models::exchange::ZilSwapMeta {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::models::exchange::ProviderCommon>::sse_encode(self.common, serializer);
-        <Option<crate::models::exchange::ProviderQuote>>::sse_encode(self.quote, serializer);
     }
 }
 

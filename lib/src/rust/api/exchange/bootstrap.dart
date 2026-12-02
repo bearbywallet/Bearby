@@ -7,14 +7,13 @@ import '../../frb_generated.dart';
 import '../../models/exchange.dart';
 import '../../models/exchange/cowswap.dart';
 import '../../models/exchange/pancakeswap.dart';
-import '../../models/exchange/plunderswap.dart';
 import '../../models/exchange/relay.dart';
 import '../../models/exchange/sunswap.dart';
 import '../../models/exchange/uniswap.dart';
 import '../../models/ftoken.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `chain_matches_network`, `compare_assets`, `provider_names`, `zilliqa_mode_addr_type`, `zilliqa_token_matches_mode`
+// These functions are ignored because they are not marked as `pub`: `chain_matches_network`, `compare_assets`, `provider_names`
 
 List<ExchangeAsset> bootstrapExchangeProviders(
         {required BigInt walletIndex, required BigInt accountIndex}) =>
@@ -22,7 +21,7 @@ List<ExchangeAsset> bootstrapExchangeProviders(
         walletIndex: walletIndex, accountIndex: accountIndex);
 
 /// Phase 2 — async provider validation. Runs every eager gate in parallel, pruning providers a
-/// single probe proves dead. Providers without an eager gate (Uniswap/Pancake/Relay/ZilSwap) are
+/// single probe proves dead. Lazy-only providers (Uniswap, PancakeSwap) are
 /// validated lazily by the 10s quote loop instead. Returns the validated list and whether any
 /// pruning actually occurred (caller skips redundant republish when `false`).
 Future<(List<ExchangeAsset>, bool)> validateExchangeProviders(

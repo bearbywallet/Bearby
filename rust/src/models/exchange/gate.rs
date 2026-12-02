@@ -1,17 +1,16 @@
 //! Eager (load-time) provider validation orchestrator. Runs every provider variant that supports
 //! a cheap eager probe (see [`ExchangeProvider::eager_gate`]) in parallel, pruning providers a
-//! single probe proves dead. Providers without an eager gate (Uniswap, PancakeSwap, ZilSwap) are
+//! single probe proves dead. Providers without an eager gate (Uniswap, PancakeSwap) are
 //! validated lazily by the 10s quote loop. This orchestrator has ZERO
 //! provider-specific logic — it dispatches via [`EagerGate`] (exhaustive match, no dead arms) and
 //! strips via [`ExchangeProvider::eager_gate`] comparison (no discriminant, no per-variant match).
-
 
 use flutter_rust_bridge::frb;
 use futures::future::join_all;
 
 use crate::models::exchange::{
-    cowswap::gate as cow_gate, plunderswap::gate as plunder_gate, relay, sunswap::gate as sun_gate,
-    EagerGate, ExchangeAsset, ExchangeProvider,
+    cowswap::gate as cow_gate, relay, sunswap::gate as sun_gate, EagerGate, ExchangeAsset,
+    ExchangeProvider,
 };
 
 /// Probe amount in wrapped-native base units: 1,000 units scaled by `decimals`. The lens routes
@@ -19,12 +18,11 @@ use crate::models::exchange::{
 /// output* — the exact amount is not used as a quote. Large enough to avoid dust-rounding to zero
 /// on the first hop; small enough to stay clear of pool reserves on shallow pairs.
 ///
-/// Parameterized because the two lenses wrap tokens of different precision: WZIL (18 decimals) on
-/// Zilliqa, WTRX (6 decimals) on TRON. A probe sized for 18 decimals against WTRX equals 10^15
-/// TRX, which exhausts the lens's per-probe gas cap, reverts every quoter probe to `ROUTE_NONE`,
-/// and strips healthy pairs (e.g. WTRX/USDT, WTRX/BTC). Each gate supplies its wrapped-native's
-/// decimals via [`crate::models::exchange::plunderswap::WZIL_DECIMALS`] /
-/// [`crate::models::exchange::sunswap::WTRX_DECIMALS`].
+/// Parameterized because wrapped-native tokens do not share a precision. An 18-decimal probe is a
+/// generic wrapped-native size (`1_000 * 10^18`). SunSwap passes
+/// [`crate::models::exchange::sunswap::WTRX_DECIMALS`] (6). A probe sized for 18 decimals against
+/// WTRX equals 10^15 TRX, which exhausts the lens's per-probe gas cap, reverts every quoter probe
+/// to `ROUTE_NONE`, and strips healthy pairs (e.g. WTRX/USDT, WTRX/BTC).
 #[must_use]
 pub(in crate::models::exchange) const fn probe_amount(decimals: u8) -> u128 {
     1_000 * 10u128.pow(decimals as u32)
@@ -35,7 +33,6 @@ pub(in crate::models::exchange) const fn probe_amount(decimals: u8) -> u128 {
 /// variant without an arm is a compile error, not a silent skip.
 async fn evaluate_eager(gate: EagerGate, assets: &[ExchangeAsset]) -> Vec<usize> {
     match gate {
-        EagerGate::Plunder => plunder_gate::evaluate_liquidity_eager(assets).await,
         EagerGate::Sun => sun_gate::evaluate_liquidity_eager(assets).await,
         EagerGate::Relay => relay::evaluate_support_eager(assets).await,
         EagerGate::Cow => cow_gate::evaluate_support_eager(assets).await,
@@ -106,13 +103,12 @@ pub(in crate::models::exchange) fn find_meta<'a, T: ?Sized>(
 #[cfg(test)]
 mod tests {
     use super::probe_amount;
-    use crate::models::exchange::plunderswap::WZIL_DECIMALS;
     use crate::models::exchange::sunswap::WTRX_DECIMALS;
 
     #[test]
     fn probe_amount_scales_by_wrapped_native_decimals() {
-        // WZIL (18 decimals): 1,000 units = 1,000 * 10^18.
-        assert_eq!(probe_amount(WZIL_DECIMALS), 1_000 * 10u128.pow(18));
+        // 18-decimal wrapped native: 1,000 units = 1,000 * 10^18.
+        assert_eq!(probe_amount(18), 1_000 * 10u128.pow(18));
         // WTRX (6 decimals): 1,000 units = 1,000 * 10^6 = 10^9. The previous shared constant
         // (1,000 * 10^18 = 10^21) probed with 10^15 TRX and reverted every quoter probe.
         assert_eq!(probe_amount(WTRX_DECIMALS), 1_000 * 10u128.pow(6));
@@ -124,7 +120,7 @@ mod tests {
         // Regression guard: the SunSwap probe must be 10^12x smaller than the old 18-dec probe,
         // otherwise it exhausts the lens's per-probe gas cap and strips healthy pairs.
         assert_eq!(
-            probe_amount(WZIL_DECIMALS) / probe_amount(WTRX_DECIMALS),
+            probe_amount(18) / probe_amount(WTRX_DECIMALS),
             10u128.pow(12)
         );
     }

@@ -1113,7 +1113,7 @@ async fn finalize_svm_relay(
 // token with solver/DEX liquidity is bridgeable, so liquidity is decided lazily at quote time and
 // the gate never prunes. On "Limited" chains only the listed currencies flagged
 // `supportsBridging: true` are bridgeable — everything else is pruned at load time. This makes
-// Relay an eager gate symmetric with Plunder/SunSwap, fed by one cached /chains fetch. The
+// Relay an eager gate symmetric with SunSwap, fed by one cached /chains fetch. The
 // hardcoded TRX branch is gone: native TRX is pruned because TRON is "Limited" and TRX isn't a
 // bridgeable currency.
 // ============================================================================

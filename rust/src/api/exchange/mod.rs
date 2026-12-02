@@ -102,12 +102,8 @@ pub async fn execute_exchange_swap(
         ExchangeProvider::SunSwap(_) => {
             tron::execute_tron_exchange_swap(auth, params, display, &sink).await
         }
-        ExchangeProvider::ZilSwap(_) => {
-            zil::execute_zil_exchange_swap(auth, params, display, &sink).await
-        }
         ExchangeProvider::Uniswap(_)
         | ExchangeProvider::PancakeSwap(_)
-        | ExchangeProvider::PlunderSwap(_)
         | ExchangeProvider::CowSwap(_) => {
             evm::execute_evm_exchange_swap(auth, params, display, &sink).await
         }
