@@ -16,7 +16,7 @@ use zilpay::{
     background::bg_wallet::WalletManagement,
     crypto::{
         bip49::DerivationPath,
-        slip44::{BITCOIN, ZILLIQA},
+        slip44::{BITCOIN, MONERO, ZILLIQA},
     },
     wallet::{account::AccountV2, wallet_storage::StorageOperations, wallet_types::WalletTypes},
 };
@@ -71,6 +71,7 @@ fn build_accounts_entries(
     wallet_type: &WalletTypes,
     slip44: u32,
     skip_index: Option<usize>,
+    monero_net: Option<zilpay::monero_address::Network>,
 ) -> Vec<Entry> {
     let visible = accounts
         .iter()
@@ -101,10 +102,24 @@ fn build_accounts_entries(
             .collect()
     } else {
         visible
-            .map(|acc| Entry {
-                name: acc.name.clone(),
-                address: acc.addr.auto_format(),
-                tag: None,
+            .map(|acc| {
+                let address = if slip44 == MONERO {
+                    if let Some(net) = monero_net {
+                        acc.addr
+                            .re_encode_monero_network(net)
+                            .unwrap_or_else(|_| acc.addr.clone())
+                            .auto_format()
+                    } else {
+                        acc.addr.auto_format()
+                    }
+                } else {
+                    acc.addr.auto_format()
+                };
+                Entry {
+                    name: acc.name.clone(),
+                    address,
+                    tag: None,
+                }
             })
             .collect()
     }
@@ -112,11 +127,11 @@ fn build_accounts_entries(
 
 pub async fn get_addresses_for_chain(chain_hash: u64) -> Result<Vec<Category>, String> {
     with_service(|core| {
-        let slip44 = core
+        let provider = core
             .get_provider(chain_hash)
-            .map_err(ServiceError::BackgroundError)?
-            .config
-            .slip_44;
+            .map_err(ServiceError::BackgroundError)?;
+        let slip44 = provider.config.slip_44;
+        let monero_net = provider.config.monero_network();
 
         let mut categories: Vec<Category> = core
             .wallets
@@ -139,7 +154,7 @@ pub async fn get_addresses_for_chain(chain_hash: u64) -> Result<Vec<Category>, S
                     .and_then(|bip_map| bip_map.get(&resolve_bip))?;
 
                 let entries =
-                    build_accounts_entries(accounts, &data.wallet_type, slip44, None);
+                    build_accounts_entries(accounts, &data.wallet_type, slip44, None, monero_net);
                 if entries.is_empty() {
                     return None;
                 }
@@ -183,6 +198,10 @@ pub async fn get_combine_sort_addresses(wallet_index: usize) -> Result<Vec<Categ
             .map_err(|e| ServiceError::WalletError(wallet_index, e))?;
         let selected_slip44 = wallet_data.slip44;
         let selected_bip = wallet_data.bip;
+        let monero_net = core
+            .get_provider(wallet_data.chain_hash)
+            .ok()
+            .and_then(|p| p.config.monero_network());
 
         let my_accounts = wallet_data
             .slip44_accounts
@@ -194,6 +213,7 @@ pub async fn get_combine_sort_addresses(wallet_index: usize) -> Result<Vec<Categ
                     &wallet_data.wallet_type,
                     selected_slip44,
                     Some(wallet_data.selected_account),
+                    monero_net,
                 )
             })
             .unwrap_or_default();
@@ -241,6 +261,7 @@ pub async fn get_combine_sort_addresses(wallet_index: usize) -> Result<Vec<Categ
                     &data.wallet_type,
                     selected_slip44,
                     None,
+                    monero_net,
                 );
                 if entries.is_empty() {
                     return None;

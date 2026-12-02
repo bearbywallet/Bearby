@@ -219,6 +219,25 @@ class _AddressSelectModalContentState
       return;
     }
     try {
+      if (trimmed.contains(':')) {
+        try {
+          final parsed = await parseQrcodeStr(data: trimmed);
+          if (!mounted) return;
+          if (parsed.recipient.isNotEmpty &&
+              await isValidAddress(addr: parsed.recipient)) {
+            if (!mounted) return;
+            final l10n = AppLocalizations.of(context);
+            widget.onAddressSelected(
+              parsed,
+              l10n?.addressSelectModalContentUnknown ?? '',
+            );
+            Navigator.of(context).pop();
+            return;
+          }
+        } catch (_) {
+          // Fall through to plain address validation / search filtering.
+        }
+      }
       final bool isAddress = await isValidAddress(addr: trimmed);
       if (!mounted) return;
       if (isAddress) {
