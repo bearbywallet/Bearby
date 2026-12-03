@@ -1,6 +1,6 @@
 name: bearby
 description: "Bearby wallet IOS, Android, Mac, Linux, Windows"
-version: 3.8.34+926
+version: 3.8.35+927
 
 environment:
   sdk: ^3.5.1
