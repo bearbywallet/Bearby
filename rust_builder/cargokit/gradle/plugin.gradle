@@ -75,8 +75,12 @@ abstract class CargoKitBuildTask extends DefaultTask {
         env.put("CARGOKIT_MIN_SDK_VERSION", minSdkVersion.toString())
         env.put("CARGOKIT_TARGET_PLATFORMS", targetPlatforms.join(","))
         env.put("CARGOKIT_JAVA_HOME", System.properties['java.home'].toString())
-        pb.inheritIO()
-        def exitCode = pb.start().waitFor()
+        pb.redirectErrorStream(true)
+        def process = pb.start()
+        process.inputStream.eachLine { line ->
+            logger.lifecycle(line)
+        }
+        def exitCode = process.waitFor()
         if (exitCode != 0) {
             throw new GradleException("cargokit build-gradle failed with exit code ${exitCode}")
         }

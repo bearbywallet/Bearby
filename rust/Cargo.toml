@@ -15,7 +15,7 @@ futures = "0.3"
 
 # Pinned so Linux/CI builds are reproducible and don't depend on a local
 # bearby-core checkout. Bump this rev together with the FRB bindings.
-zilpay_core = { git = "https://github.com/zilpay/zilpay-core.git", rev = "5ed8a45b21cf8b83d59e859bc647c76c33520384" }
+zilpay_core = { git = "https://github.com/zilpay/zilpay-core.git", rev = "90324ed1413f27cc7f1fccc4449ce95644a2520f" }
 # zilpay_core = { path = "/Users/hicaru/projects/bearby/bearby-core" }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
