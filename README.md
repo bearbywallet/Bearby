@@ -110,6 +110,48 @@ $ flutter build ios --release
 $ flutter build appbundle
 ```
 
+### Linux AppImage
+
+The AppImage build bundles Flutter, the Rust library, GTK and the app's shared
+library dependencies into a single executable file.
+
+Prerequisites (Ubuntu/Debian):
+
+```bash
+$ sudo apt install build-essential cmake ninja-build pkg-config curl \
+    libgtk-3-dev libwebkit2gtk-4.1-dev squashfs-tools
+```
+
+Build:
+
+```bash
+$ ./scripts/build-appimage.sh
+```
+
+The result is written to `dist/`:
+
+```text
+dist/Bearby-<version>-x86_64.AppImage
+dist/Bearby-<version>-x86_64.AppImage.sha256
+```
+
+The script downloads pinned `linuxdeploy`/AppImage tooling into
+`~/.cache/bearby-appimage-tools` on first use. Set `BEARBY_SMOKE_TEST=1` to
+launch the finished AppImage for 15 seconds as a startup check. Set
+`SKIP_FLUTTER_BUILD=1` to repackage an existing Flutter release bundle.
+
+On distributions that do not ship FUSE 2 by default (for example Ubuntu 22.04
+and newer), install `libfuse2` to run the AppImage normally. As a fallback it
+can be started without FUSE:
+
+```bash
+$ ./Bearby-<version>-x86_64.AppImage --appimage-extract-and-run
+```
+
+> The dApp browser uses WebKitGTK. If the target system does not provide the
+> WebKit helper processes (`libwebkit2gtk-4.1-0` on Debian/Ubuntu), the wallet
+> itself still runs, but the in-app browser will not start.
+
 ## Author
 
 * **Rinat** - *Initial work* - [hicaru](https://github.com/hicaru)

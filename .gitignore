@@ -68,6 +68,7 @@ android/app/.cxx/
 .flutter-plugins-dependencies
 .packages
 build/
+/dist/
 .idea/
 .vscode/
 *.iml
