@@ -81,8 +81,12 @@ class _LoginPageState extends State<LoginPage> with StatusBarMixin {
   Future<void> _completeAuthentication(int walletIndex) async {
     _appState.setSelectedWallet(walletIndex);
     await _appState.syncData();
-    await _appState.refreshBalancesAndRates(
-      walletIndex: _appState.selectedWalletIndex,
+    unawaited(
+      _appState
+          .refreshBalancesAndRates(walletIndex: _appState.selectedWalletIndex)
+          .catchError((Object e) {
+        debugPrint("post-auth refresh error: $e");
+      }),
     );
   }
 

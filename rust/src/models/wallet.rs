@@ -124,6 +124,7 @@ impl TryFrom<&Wallet> for WalletInfo {
                 }
             })
             .collect();
+        let derivation_type = data.monero_seed_type();
         let accounts: HashMap<u32, HashMap<u32, Vec<AccountInfo>>> = data
             .slip44_accounts
             .into_iter()
@@ -142,7 +143,7 @@ impl TryFrom<&Wallet> for WalletInfo {
             bip: data.bip,
             chain_hash: data.chain_hash,
             slip44: data.slip44,
-            derivation_type: data.derivation_type,
+            derivation_type,
             auth_type: data.biometric_type.into(),
             wallet_name: data.wallet_name,
             wallet_type: data.wallet_type.to_str(),
