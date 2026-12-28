@@ -2380,5 +2380,17 @@
   "moneroRestoreHeightHint": "Restore block height (optional)",
   "@moneroRestoreHeightHint": {
     "description": "Hint text for the optional Monero restore block height input when restoring a wallet"
+  },
+  "receiveEthBridgeTitle": "Bridge ETH to Ethereum",
+  "receiveEthBridgeNotice": "Choose the network you hold ETH on. Bitpont will open in Bearby’s browser. Check the recipient and quote before approving. A 0.40% Bitpont fee may apply, plus provider fees and gas.",
+  "receiveEthBridgeFrom": "From {network}",
+  "receiveEthBridgeOpen": "Open www.bitpont.com",
+  "@receiveEthBridgeFrom": {
+    "description": "Source network for a native ETH bridge to Ethereum",
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
   }
 }

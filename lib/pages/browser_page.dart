@@ -13,6 +13,7 @@ import 'package:bearby/components/app_icon.dart';
 import 'package:bearby/components/image_cache.dart';
 import 'package:bearby/components/glass_search_bar.dart';
 import 'package:bearby/components/tile_button.dart';
+import 'package:bearby/config/eth_bridge.dart';
 import 'package:bearby/config/search_engines.dart';
 import 'package:bearby/config/web3_constants.dart';
 import 'package:bearby/l10n/app_localizations.dart';
@@ -28,7 +29,9 @@ import 'package:bearby/web3/web3_response.dart';
 import 'package:bearby/web3/zilpay_legacy.dart';
 
 class BrowserPage extends StatefulWidget {
-  const BrowserPage({super.key});
+  const BrowserPage({super.key, this.bridge});
+
+  final EthBridgeSource? bridge;
 
   @override
   State<BrowserPage> createState() => _BrowserPageState();
@@ -81,9 +84,17 @@ class _BrowserPageState extends State<BrowserPage>
           _tronInjectScript = tron;
           _zilpayLegacyInjectScript = scilla;
         });
+        // Wait for the normal wallet scripts before the first navigation.
+        final bridge = widget.bridge;
+        if (bridge != null) _openWebView(bridge.market.toString());
       }
     } catch (e) {
       debugPrint('_loadInjectScripts: $e');
+      if (mounted &&
+          widget.bridge != null &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.maybePop(context);
+      }
     }
   }
 
@@ -294,6 +305,14 @@ class _BrowserPageState extends State<BrowserPage>
     final adaptivePadding = AdaptiveSize.getAdaptivePadding(context, 16);
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
+    if (widget.bridge != null && !_isWebViewVisible) {
+      return Scaffold(
+        backgroundColor: theme.background,
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: theme.background,
@@ -475,6 +494,10 @@ class _BrowserPageState extends State<BrowserPage>
       },
       onUrlBarPositionChanged: (value) => appState.setBrowserUrlBarTop(value),
       onClose: () {
+        if (widget.bridge != null) {
+          Navigator.pop(context);
+          return;
+        }
         setState(() {
           _isWebViewVisible = false;
           _webViewController = null;

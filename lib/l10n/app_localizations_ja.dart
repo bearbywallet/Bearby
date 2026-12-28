@@ -1868,4 +1868,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get moneroRestoreHeightHint => '復元ブロック高（任意）';
+
+  @override
+  String get receiveEthBridgeTitle => 'ETH を Ethereum にブリッジ';
+
+  @override
+  String get receiveEthBridgeNotice => 'ETH を保有するネットワークを選択してください。Bearby のブラウザで Bitpont が開きます。承認前に受取先と見積もりを確認してください。Bitpont の手数料 0.40% のほか、プロバイダー手数料とガス代がかかる場合があります。';
+
+  @override
+  String receiveEthBridgeFrom(String network) {
+    return '$network から';
+  }
+
+  @override
+  String get receiveEthBridgeOpen => 'www.bitpont.com を開く';
 }

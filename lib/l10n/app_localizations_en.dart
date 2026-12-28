@@ -1871,4 +1871,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moneroRestoreHeightHint => 'Restore block height (optional)';
+
+  @override
+  String get receiveEthBridgeTitle => 'Bridge ETH to Ethereum';
+
+  @override
+  String get receiveEthBridgeNotice => 'Choose the network you hold ETH on. Bitpont will open in Bearby’s browser. Check the recipient and quote before approving. A 0.40% Bitpont fee may apply, plus provider fees and gas.';
+
+  @override
+  String receiveEthBridgeFrom(String network) {
+    return 'From $network';
+  }
+
+  @override
+  String get receiveEthBridgeOpen => 'Open www.bitpont.com';
 }

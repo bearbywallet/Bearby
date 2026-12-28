@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bearby/components/chunked_address_text.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,13 +13,16 @@ import 'package:bearby/components/async_qrcode.dart';
 import 'package:bearby/components/custom_app_bar.dart';
 import 'package:bearby/components/smart_input.dart';
 import 'package:bearby/components/tile_button.dart';
+import 'package:bearby/config/eth_bridge.dart';
 import 'package:bearby/config/web3_constants.dart';
 import 'package:bearby/mixins/adaptive_size.dart';
 import 'package:bearby/components/token_avatar.dart';
 import 'package:bearby/mixins/qrcode.dart';
 import 'package:bearby/mixins/status_bar.dart';
 import 'package:bearby/modals/btc_addresses_modal.dart';
+import 'package:bearby/modals/eth_bridge.dart';
 import 'package:bearby/modals/select_token.dart';
+import 'package:bearby/pages/browser_page.dart';
 import 'package:bearby/src/rust/api/qrcode.dart';
 import 'package:bearby/src/rust/api/wallet.dart';
 import 'package:bearby/src/rust/models/btc_chain.dart';
@@ -37,6 +41,7 @@ class ReceivePage extends StatefulWidget {
 }
 
 class _ReceivePageState extends State<ReceivePage> with StatusBarMixin {
+  EthBridgeSource? _bridge;
   bool isCopied = false;
   bool isPressedToken = false;
   int selectedToken = 0;
@@ -191,6 +196,10 @@ class _ReceivePageState extends State<ReceivePage> with StatusBarMixin {
 
   @override
   Widget build(BuildContext context) {
+    // Use this route for the review. The user's existing browser tab stays
+    // intact, and closing returns home even if they switched networks.
+    if (_bridge != null) return BrowserPage(bridge: _bridge);
+
     final appState = Provider.of<AppState>(context, listen: false);
     final theme = appState.currentTheme;
     final adaptivePadding = AdaptiveSize.getAdaptivePadding(context, 16);
@@ -224,6 +233,21 @@ class _ReceivePageState extends State<ReceivePage> with StatusBarMixin {
         ),
         body: const SafeArea(child: SizedBox.shrink()),
       );
+    }
+
+    final showBridge = (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS) &&
+        canBridgeToEthereum(chain, token, account);
+    bool sameDestination() {
+      final current = appState.wallet?.tokens.elementAtOrNull(selectedToken);
+      final activeChain = appState.chain;
+      final activeAccount = appState.account;
+      return current != null &&
+          activeChain != null &&
+          activeAccount != null &&
+          activeChain.chainHash == chain.chainHash &&
+          activeAccount.addr == account.addr &&
+          canBridgeToEthereum(activeChain, current, activeAccount);
     }
 
     return Scaffold(
@@ -394,6 +418,23 @@ class _ReceivePageState extends State<ReceivePage> with StatusBarMixin {
                                 const SizedBox(height: 16),
                                 _buildActionButtons(
                                     theme, chain, context, currentAddress),
+                                if (showBridge)
+                                  TextButton(
+                                    onPressed: () async {
+                                      final source = await showEthBridgeDialog(
+                                          context, theme);
+                                      if (mounted &&
+                                          source != null &&
+                                          sameDestination()) {
+                                        setState(() => _bridge = source);
+                                      }
+                                    },
+                                    child: Text(
+                                      l10n.receiveEthBridgeTitle,
+                                      style: theme.labelLarge.copyWith(
+                                          color: theme.textPrimary),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),

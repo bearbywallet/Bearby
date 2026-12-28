@@ -3664,6 +3664,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore block height (optional)'**
   String get moneroRestoreHeightHint;
+
+  /// No description provided for @receiveEthBridgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge ETH to Ethereum'**
+  String get receiveEthBridgeTitle;
+
+  /// No description provided for @receiveEthBridgeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the network you hold ETH on. Bitpont will open in Bearby’s browser. Check the recipient and quote before approving. A 0.40% Bitpont fee may apply, plus provider fees and gas.'**
+  String get receiveEthBridgeNotice;
+
+  /// Source network for a native ETH bridge to Ethereum
+  ///
+  /// In en, this message translates to:
+  /// **'From {network}'**
+  String receiveEthBridgeFrom(String network);
+
+  /// No description provided for @receiveEthBridgeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open www.bitpont.com'**
+  String get receiveEthBridgeOpen;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

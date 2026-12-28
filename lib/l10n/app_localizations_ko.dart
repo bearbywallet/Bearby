@@ -1868,4 +1868,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get moneroRestoreHeightHint => '복원 블록 높이 (선택)';
+
+  @override
+  String get receiveEthBridgeTitle => 'ETH를 Ethereum으로 브리지';
+
+  @override
+  String get receiveEthBridgeNotice => 'ETH를 보유한 네트워크를 선택하세요. Bearby 브라우저에서 Bitpont가 열립니다. 승인 전에 받는 주소와 견적을 확인하세요. Bitpont 수수료 0.40% 외에 제공업체 수수료와 가스비가 부과될 수 있습니다.';
+
+  @override
+  String receiveEthBridgeFrom(String network) {
+    return '$network에서';
+  }
+
+  @override
+  String get receiveEthBridgeOpen => 'www.bitpont.com 열기';
 }

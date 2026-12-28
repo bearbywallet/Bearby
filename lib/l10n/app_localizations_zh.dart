@@ -1868,4 +1868,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get moneroRestoreHeightHint => '恢复区块高度（可选）';
+
+  @override
+  String get receiveEthBridgeTitle => '将 ETH 跨链至以太坊';
+
+  @override
+  String get receiveEthBridgeNotice => '请选择您持有 ETH 的网络。Bitpont 将在 Bearby 浏览器中打开。批准前请核对收款地址和报价。除服务商费用和网络费外，还可能收取 0.40% 的 Bitpont 手续费。';
+
+  @override
+  String receiveEthBridgeFrom(String network) {
+    return '从 $network 转入';
+  }
+
+  @override
+  String get receiveEthBridgeOpen => '打开 www.bitpont.com';
 }

@@ -1877,4 +1877,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get moneroRestoreHeightHint => 'Высота блока восстановления (опционально)';
+
+  @override
+  String get receiveEthBridgeTitle => 'Перевести ETH в Ethereum';
+
+  @override
+  String get receiveEthBridgeNotice => 'Выберите сеть, в которой у вас есть ETH. Bitpont откроется в браузере Bearby. Перед подтверждением проверьте адрес получателя и расчёт. Возможна комиссия Bitpont 0,40% плюс комиссия провайдера и плата за газ.';
+
+  @override
+  String receiveEthBridgeFrom(String network) {
+    return 'Из сети $network';
+  }
+
+  @override
+  String get receiveEthBridgeOpen => 'Открыть www.bitpont.com';
 }
