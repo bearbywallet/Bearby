@@ -7,9 +7,12 @@ Future<EthBridgeSource?> showEthBridgeDialog(
   BuildContext context,
   AppTheme theme,
 ) {
+  var asset = 'ETH';
   EthBridgeSource? selected;
   return showDialog<EthBridgeSource>(
     context: context,
+    // A second tap on Receive can land outside the opening dialog.
+    barrierDismissible: false,
     builder: (context) {
       final strings = AppLocalizations.of(context)!;
       return StatefulBuilder(
@@ -33,7 +36,25 @@ Future<EthBridgeSource?> showEthBridgeDialog(
                 style: theme.bodyText2.copyWith(color: theme.textSecondary),
               ),
               const SizedBox(height: 12),
-              for (final source in EthBridgeSource.values)
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final symbol in const ['ETH', 'USDC'])
+                    ChoiceChip(
+                      label: Text(symbol),
+                      selected: asset == symbol,
+                      onSelected: (active) {
+                        if (!active) return;
+                        update(() {
+                          asset = symbol;
+                          selected = null;
+                        });
+                      },
+                    ),
+                ],
+              ),
+              for (final source
+                  in EthBridgeSource.values.where((s) => s.asset == asset))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   selected: selected == source,

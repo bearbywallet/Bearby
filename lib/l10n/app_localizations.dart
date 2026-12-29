@@ -3668,13 +3668,13 @@ abstract class AppLocalizations {
   /// No description provided for @receiveEthBridgeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bridge ETH to Ethereum'**
+  /// **'Get ETH on Ethereum'**
   String get receiveEthBridgeTitle;
 
   /// No description provided for @receiveEthBridgeNotice.
   ///
   /// In en, this message translates to:
-  /// **'Choose the network you hold ETH on. Bitpont will open in Bearby’s browser. Check the recipient and quote before approving. A 0.40% Bitpont fee may apply, plus provider fees and gas.'**
+  /// **'Choose a token and network. Use native USDC, not USDC.e. Keep ETH for gas and possible extra charges. Bitpont opens in Bearby’s browser. Check the recipient and minimum received. A 0.40% Bitpont fee and provider fees may apply.'**
   String get receiveEthBridgeNotice;
 
   /// Source network for a native ETH bridge to Ethereum

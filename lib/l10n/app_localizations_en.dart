@@ -1873,10 +1873,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneroRestoreHeightHint => 'Restore block height (optional)';
 
   @override
-  String get receiveEthBridgeTitle => 'Bridge ETH to Ethereum';
+  String get receiveEthBridgeTitle => 'Get ETH on Ethereum';
 
   @override
-  String get receiveEthBridgeNotice => 'Choose the network you hold ETH on. Bitpont will open in Bearby’s browser. Check the recipient and quote before approving. A 0.40% Bitpont fee may apply, plus provider fees and gas.';
+  String get receiveEthBridgeNotice => 'Choose a token and network. Use native USDC, not USDC.e. Keep ETH for gas and possible extra charges. Bitpont opens in Bearby’s browser. Check the recipient and minimum received. A 0.40% Bitpont fee and provider fees may apply.';
 
   @override
   String receiveEthBridgeFrom(String network) {

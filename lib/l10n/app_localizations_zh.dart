@@ -1870,10 +1870,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get moneroRestoreHeightHint => '恢复区块高度（可选）';
 
   @override
-  String get receiveEthBridgeTitle => '将 ETH 跨链至以太坊';
+  String get receiveEthBridgeTitle => '在以太坊接收 ETH';
 
   @override
-  String get receiveEthBridgeNotice => '请选择您持有 ETH 的网络。Bitpont 将在 Bearby 浏览器中打开。批准前请核对收款地址和报价。除服务商费用和网络费外，还可能收取 0.40% 的 Bitpont 手续费。';
+  String get receiveEthBridgeNotice => '请选择代币和网络。请使用原生 USDC，不要使用 USDC.e。请预留 ETH 支付网络费和可能的额外费用。Bitpont 将在 Bearby 浏览器中打开。请核对收款地址和最低到账金额。可能收取 0.40% 的 Bitpont 手续费及服务商费用。';
 
   @override
   String receiveEthBridgeFrom(String network) {

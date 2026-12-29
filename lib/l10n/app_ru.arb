@@ -683,8 +683,8 @@
   "moneroSeedTypeLegacy": "Legacy (25)",
   "moneroSeedTypeBip39": "BIP39",
   "moneroRestoreHeightHint": "Высота блока восстановления (опционально)",
-  "receiveEthBridgeTitle": "Перевести ETH в Ethereum",
-  "receiveEthBridgeNotice": "Выберите сеть, в которой у вас есть ETH. Bitpont откроется в браузере Bearby. Перед подтверждением проверьте адрес получателя и расчёт. Возможна комиссия Bitpont 0,40% плюс комиссия провайдера и плата за газ.",
+  "receiveEthBridgeTitle": "Получить ETH в Ethereum",
+  "receiveEthBridgeNotice": "Выберите токен и сеть. Используйте нативный USDC, а не USDC.e. Оставьте ETH на газ и возможные доплаты. Bitpont откроется в браузере Bearby. Проверьте адрес и минимальную сумму к получению. Возможны комиссия Bitpont 0,40% и комиссии провайдера.",
   "receiveEthBridgeFrom": "Из сети {network}",
   "receiveEthBridgeOpen": "Открыть www.bitpont.com"
 }

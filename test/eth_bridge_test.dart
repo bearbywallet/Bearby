@@ -103,7 +103,7 @@ void main() {
     final state = _State();
     await showReceive(tester, state);
     expect(find.byType(BrowserPage), findsNothing);
-    final action = find.text('Bridge ETH to Ethereum');
+    final action = find.text('Get ETH on Ethereum');
     await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pumpAndSettle();
@@ -125,14 +125,14 @@ void main() {
     state.chain.chainId = BigInt.from(8453);
     await showReceive(tester, state);
     expect(find.text('Receive'), findsOneWidget);
-    expect(find.text('Bridge ETH to Ethereum'), findsNothing);
+    expect(find.text('Get ETH on Ethereum'), findsNothing);
     expect(find.byType(BrowserPage), findsNothing);
   });
 
   testWidgets('a changed destination cancels the handoff', (tester) async {
     final state = _State();
     await showReceive(tester, state);
-    final action = find.text('Bridge ETH to Ethereum');
+    final action = find.text('Get ETH on Ethereum');
     await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pumpAndSettle();
@@ -166,6 +166,13 @@ void main() {
   test('only native Ethereum mainnet ETH can be the destination', () {
     bool eligible(_Chain c, _Token t) => canBridgeToEthereum(c, t, account);
     expect(eligible(_Chain(), _Token()), isTrue);
+    final zero = AccountInfo(
+      addr: '0x0000000000000000000000000000000000000000',
+      addrType: 1,
+      name: 'Zero',
+      index: BigInt.zero,
+    );
+    expect(canBridgeToEthereum(_Chain(), _Token(), zero), isFalse);
     expect(eligible(_Chain()..chainId = BigInt.from(8453), _Token()), isFalse);
     expect(eligible(_Chain()..slip44 = 313, _Token()), isFalse);
     expect(eligible(_Chain()..testnet = true, _Token()), isFalse);
@@ -181,6 +188,9 @@ void main() {
       'https://www.bitpont.com/bridge/base/eth/ethereum/eth/',
       'https://www.bitpont.com/bridge/arbitrum/eth/ethereum/eth/',
       'https://www.bitpont.com/bridge/optimism/eth/ethereum/eth/',
+      'https://www.bitpont.com/bridge/base/usdc/ethereum/eth/',
+      'https://www.bitpont.com/bridge/arbitrum/usdc/ethereum/eth/',
+      'https://www.bitpont.com/bridge/optimism/usdc/ethereum/eth/',
     ]);
   });
 
@@ -203,14 +213,26 @@ void main() {
   }
 
   for (final source in EthBridgeSource.values) {
-    testWidgets('opening ${source.label} needs an explicit confirmation',
+    testWidgets(
+        'opening ${source.asset} from ${source.label} needs an explicit confirmation',
         (tester) async {
       final result = <EthBridgeSource?>[];
       await present(tester, result.add);
       expect(find.textContaining('0.40%'), findsOneWidget);
       final open = find.widgetWithText(FilledButton, 'Open www.bitpont.com');
       expect(tester.widget<FilledButton>(open).onPressed, isNull);
-      await tester.tap(find.text('From ${source.label}'));
+      if (source.asset == 'USDC') {
+        await tester.tap(find.text('From Base'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<FilledButton>(open).onPressed, isNotNull);
+        await tester.tap(find.text('USDC'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<FilledButton>(open).onPressed, isNull);
+      }
+      final option = find.text('From ${source.label}');
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
+      await tester.tap(option);
       await tester.pumpAndSettle();
       expect(result, isEmpty);
       await tester.tap(open);
@@ -218,6 +240,34 @@ void main() {
       expect(result, [source]);
     });
   }
+
+  testWidgets('switching back to ETH also clears a USDC network',
+      (tester) async {
+    final result = <EthBridgeSource?>[];
+    await present(tester, result.add);
+    await tester.tap(find.text('USDC'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('From Base'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ETH'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull);
+    expect(result, isEmpty);
+  });
+
+  testWidgets('a stray second tap cannot dismiss or confirm the picker',
+      (tester) async {
+    final result = <EthBridgeSource?>[];
+    await present(tester, result.add);
+    await tester.tapAt(const Offset(2, 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(result, isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(result, [null]);
+  });
 
   testWidgets('cancelling after selection returns no market', (tester) async {
     final result = <EthBridgeSource?>[];
