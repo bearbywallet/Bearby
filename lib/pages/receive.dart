@@ -40,8 +40,36 @@ class ReceivePage extends StatefulWidget {
   State<ReceivePage> createState() => _ReceivePageState();
 }
 
-class _ReceivePageState extends State<ReceivePage> with StatusBarMixin {
+class _ReceivePageState extends State<ReceivePage> {
   EthBridgeSource? _bridge;
+
+  @override
+  Widget build(BuildContext context) {
+    // Switching the source network during a review must keep the browser open.
+    if (_bridge != null) return BrowserPage(bridge: _bridge);
+
+    // Reset the QR, copy action and pending confirmation together when
+    // the receiving account or network changes.
+    final recipient = context.select(
+      (AppState state) => (state.chain?.chainHash, state.account?.addr),
+    );
+    return _ReceiveForm(
+      key: ValueKey(recipient),
+      onBridge: (source) => setState(() => _bridge = source),
+    );
+  }
+}
+
+class _ReceiveForm extends StatefulWidget {
+  const _ReceiveForm({super.key, required this.onBridge});
+
+  final ValueChanged<EthBridgeSource> onBridge;
+
+  @override
+  State<_ReceiveForm> createState() => _ReceiveFormState();
+}
+
+class _ReceiveFormState extends State<_ReceiveForm> with StatusBarMixin {
   bool isCopied = false;
   bool isPressedToken = false;
   int selectedToken = 0;
@@ -196,10 +224,6 @@ class _ReceivePageState extends State<ReceivePage> with StatusBarMixin {
 
   @override
   Widget build(BuildContext context) {
-    // Use this route for the review. The user's existing browser tab stays
-    // intact, and closing returns home even if they switched networks.
-    if (_bridge != null) return BrowserPage(bridge: _bridge);
-
     final appState = Provider.of<AppState>(context, listen: false);
     final theme = appState.currentTheme;
     final adaptivePadding = AdaptiveSize.getAdaptivePadding(context, 16);
@@ -426,7 +450,7 @@ class _ReceivePageState extends State<ReceivePage> with StatusBarMixin {
                                       if (mounted &&
                                           source != null &&
                                           sameDestination()) {
-                                        setState(() => _bridge = source);
+                                        widget.onBridge(source);
                                       }
                                     },
                                     child: Text(

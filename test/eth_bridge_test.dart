@@ -1,3 +1,5 @@
+import 'package:bearby/components/async_qrcode.dart';
+import 'package:bearby/components/chunked_address_text.dart';
 import 'package:bearby/config/eth_bridge.dart';
 import 'package:bearby/l10n/app_localizations.dart';
 import 'package:bearby/modals/eth_bridge.dart';
@@ -66,6 +68,12 @@ class _State extends ChangeNotifier implements AppState {
     name: 'Demo',
     index: BigInt.zero,
   );
+
+  void switchAccount(AccountInfo next) {
+    account = next;
+    notifyListeners();
+  }
+
   @override
   Future<void> syncConnections() async {}
 
@@ -130,16 +138,22 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('From Base'));
     await tester.pumpAndSettle();
-    state.account = AccountInfo(
+    state.switchAccount(AccountInfo(
       addr: '0x2222222222222222222222222222222222222222',
       addrType: 1,
       name: 'Other',
       index: BigInt.one,
-    );
+    ));
+    await tester.pump();
     await tester.tap(find.text('Open www.bitpont.com'));
     await tester.pumpAndSettle();
     expect(find.byType(BrowserPage), findsNothing);
     expect(find.byType(ReceivePage), findsOneWidget);
+    final address =
+        tester.widget<ChunkedAddressText>(find.byType(ChunkedAddressText));
+    final qr = tester.widget<AsyncQRcode>(find.byType(AsyncQRcode));
+    expect(address.address, state.account.addr);
+    expect(qr.data, contains(state.account.addr));
   });
 
   final account = AccountInfo(
